@@ -8,6 +8,8 @@ import com.qflow.token.TokenMenu;
 import com.qflow.queue.QueueMenu;
 import com.qflow.reports.ReportsMenu;
 import com.qflow.admin.AdminMenu;
+import com.qflow.notifications.NotificationMenu;
+import com.qflow.notifications.NotificationMonitor;
 public class Main {
 
     public static void main(String[] args) {
@@ -27,6 +29,11 @@ public class Main {
         TokenMenu tokenMenu = new TokenMenu();
         QueueMenu queueMenu = new QueueMenu();
         ReportsMenu reportsMenu = new ReportsMenu();
+        NotificationMonitor notificationMonitor =
+        new NotificationMonitor();
+
+notificationMonitor.startMonitoring();
+        NotificationMenu notificationMenu = new NotificationMenu();
 
         int choice;
 
@@ -62,12 +69,13 @@ public class Main {
             System.out.println("       [3]  Token Management");
             System.out.println("       [4]  Queue Management");
             System.out.println("       [5]  Reports & Analytics");
+            System.out.println("       [6]  Admin Notifications");
             System.out.println("       [0]  Exit Application");
 
             System.out.println();
             System.out.println("================================================");
 
-            System.out.print("  Enter your choice (0-5): ");
+System.out.print("  Enter your choice (0-6): ");
 
             choice = sc.nextInt();
 
@@ -95,7 +103,9 @@ public class Main {
                 case 5:
                     reportsMenu.showMenu(sc);
                     break;
-
+                case 6:
+                    notificationMenu.showMenu(sc);
+                    break;
                 case 0:
                     System.out.println("\n================================================");
                     System.out.println("              THANK YOU FOR USING QFLOW         ");
@@ -106,11 +116,12 @@ public class Main {
                     break;
 
                 default:
-                    System.out.println("\nInvalid choice! Please select between 0 and 5.");
+System.out.println("\nInvalid choice! Please select between 0 and 6.");
             }
 
         } while (choice != 0);
 
-        sc.close();
+notificationMonitor.stopMonitoring();
+sc.close();
     }
 }

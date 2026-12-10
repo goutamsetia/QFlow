@@ -1,6 +1,8 @@
 package com.qflow.reports;
 
 import com.qflow.database.DatabaseConfig;
+import com.qflow.notifications.NotificationDAO;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -8,10 +10,14 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import java.util.Comparator;
-import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
-import java.util.concurrent.Future;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.ExecutorService;//ExecutorService is the manager of background tasks.It controls worker threads and gives them work.
+import java.util.concurrent.Executors;//Executors is a utility class used to create ExecutorService objects.
+import java.util.concurrent.Future;//A Future represents a task that was given to the executor but may still be running.
+import com.qflow.notifications.NotificationDAO;
 
 public class ReportsDAO {
 
@@ -120,7 +126,7 @@ public class ReportsDAO {
                     .limit(5)
 
                     // forEach(): Display records
-                    .forEach(System.out::println);
+                   .forEach(record -> System.out.println(record));
 
             System.out.println("\n================================================");
 
@@ -310,51 +316,161 @@ public class ReportsDAO {
         }
     }
 
-    // 7. GENERATE REPORTS USING MULTITHREADING
-    public void generateAllReportsParallel() {
+    
+// 7. GENERATE REPORTS USING MULTITHREADING
+public void generateAllReportsParallel() {
 
-        System.out.println("\n========== GENERATING ALL REPORTS  ==========");
+    System.out.println("\n========== BACKGROUND REPORT GENERATION ==========");
 
-        // Create a thread pool containing 3 threads
-        ExecutorService executor = Executors.newFixedThreadPool(3);
+    // Create a thread pool containing 3 worker threads
+    ExecutorService executor = Executors.newFixedThreadPool(3);
+
+    // Submit Token Summary Report
+    Future<?> report1 = executor.submit(() -> {
+        System.out.println("\n[Thread 1] Generating Token Summary...");
+        getTokenSummary();
+        System.out.println("[Thread 1] Token Summary task finished.");
+    });
+
+    // Submit Service-wise Report
+    Future<?> report2 = executor.submit(() -> {
+        System.out.println("\n[Thread 2] Generating Service-wise Report...");
+        getServiceWiseReport();
+        System.out.println("[Thread 2] Service-wise Report task finished.");
+    });
+
+    // Submit Counter Performance Report
+    Future<?> report3 = executor.submit(() -> {
+        System.out.println("\n[Thread 3] Generating Counter Performance...");
+        getCounterPerformanceReport();
+        System.out.println("[Thread 3] Counter Performance task finished.");
+    });
+
+    // Stop accepting new tasks
+    // Already submitted tasks will continue running
+    executor.shutdown();
+
+    // Create a separate thread to monitor report completion
+    Runnable monitorTask = () -> {
 
         try {
-
-            // Thread 1: Generate Token Summary Report
-            Future<?> report1 = executor.submit(() -> {
-                System.out.println("\n[Thread 1] Generating Token Summary...");
-                getTokenSummary();
-            });
-
-            // Thread 2: Generate Service-wise Report
-            Future<?> report2 = executor.submit(() -> {
-                System.out.println("\n[Thread 2] Generating Service-wise Report...");
-                getServiceWiseReport();
-            });
-
-            // Thread 3: Generate Counter Performance Report
-            Future<?> report3 = executor.submit(() -> {
-                System.out.println("\n[Thread 3] Generating Counter Performance...");
-                getCounterPerformanceReport();
-            });
 
             // Wait for all three reports to finish
             report1.get();
             report2.get();
             report3.get();
+            NotificationDAO notificationDAO = new NotificationDAO();
 
-            System.out.println("\nAll reports generated successfully!");
+notificationDAO.addNotification(
+        "Daily Reports Completed",
+        "All background report tasks have finished.",
+        "SUCCESS"
+);
 
-        } catch (Exception e) {
+            System.out.println("\n========== REPORT GENERATION STATUS ==========");
+            System.out.println("Token Summary         : Task Finished");
+            System.out.println("Service-wise Report   : Task Finished");
+            System.out.println("Counter Performance   : Task Finished");
 
-            System.out.println("Error generating reports: " + e.getMessage());
+            System.out.println("\nAll background report tasks have finished!");
 
-        } finally {
+        } catch (InterruptedException e) {
 
-            // Shut down the thread pool
-            executor.shutdown();
+            Thread.currentThread().interrupt();
+            System.out.println("Report monitoring was interrupted.");
+
+        } catch (ExecutionException e) {
+
+            System.out.println("Error in report task: " + e.getCause());
+
         }
+    };
+
+    // Start the monitoring thread
+    Thread monitorThread = new Thread(monitorTask);
+    monitorThread.start();
+
+    // Main application does not wait for reports
+    System.out.println("\nReports started in the background!");
+    System.out.println("You can continue using the application.");
+}
+
+// 8. PEAK HOUR ANALYSIS
+public void getPeakHourAnalysis() {
+
+    String sql =
+            "SELECT HOUR(created_at) AS token_hour "
+          + "FROM Token "
+          + "WHERE issue_date = CURDATE()";
+
+    List<Integer> hours = new ArrayList<>();
+
+    try (Connection con = DriverManager.getConnection(
+                DatabaseConfig.URL,
+                DatabaseConfig.USERNAME,
+                DatabaseConfig.PASSWORD);
+
+         PreparedStatement pst = con.prepareStatement(sql);
+         ResultSet rs = pst.executeQuery()) {
+
+        // Step 1: Collect all token hours
+        while (rs.next()) {
+            hours.add(rs.getInt("token_hour"));
+        }
+
+        if (hours.isEmpty()) {
+            System.out.println("No tokens available today.");
+            return;
+        }
+
+        // Step 2: Group tokens according to hour
+        Map<Integer, Long> hourCounts =
+                hours.stream()
+                     .collect(Collectors.groupingBy(
+                             hour -> hour,
+                             Collectors.counting()
+                     ));
+
+        // Step 3: Find the hour having maximum tokens
+        Map.Entry<Integer, Long> peakHour =
+                hourCounts.entrySet()
+                          .stream()
+                          .max(Map.Entry.comparingByValue())
+                          .get();
+
+        // Step 4: Display result
+        int hour = peakHour.getKey();
+        long count = peakHour.getValue();
+
+        System.out.println("\n========== PEAK HOUR ANALYSIS ==========");
+
+        for (Map.Entry<Integer, Long> entry : hourCounts.entrySet()) {
+
+            int currentHour = entry.getKey();
+
+            System.out.printf(
+                "%02d:00 - %02d:00 : %d Customers%n",
+                currentHour,
+                (currentHour + 1) % 24,
+                entry.getValue()
+            );
+        }
+
+        System.out.printf(
+            "\nBusiest Hour : %02d:00 - %02d:00%n",
+            hour,
+            (hour + 1) % 24
+        );
+
+        System.out.println("Total Tokens : " + count);
+        System.out.println("========================================");
+
+    } catch (SQLException e) {
+        System.out.println("Error generating peak hour report: "
+                + e.getMessage());
     }
+}
+
 
 
 }
