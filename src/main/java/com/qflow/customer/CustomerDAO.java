@@ -286,4 +286,46 @@ new FileReader(filePath)
             System.out.println("Error importing customers: " + e.getMessage());
         }
     }
+
+
+public boolean getCustomerByPhone(String phone) {
+
+    String sql = "SELECT * FROM Customer WHERE phone = ?";
+
+    try (
+        Connection con = DriverManager.getConnection(
+            DatabaseConfig.URL,
+            DatabaseConfig.USERNAME,
+            DatabaseConfig.PASSWORD
+        );
+        PreparedStatement pst = con.prepareStatement(sql)
+    ) {
+
+        pst.setString(1, phone);
+
+        try (ResultSet rs = pst.executeQuery()) {
+
+            if (rs.next()) {
+
+                System.out.println("\nCUSTOMER DETAILS");
+                System.out.println("Customer ID : " + rs.getInt("customer_id"));
+                System.out.println("Name        : " + rs.getString("name"));
+                System.out.println("Phone       : " + rs.getString("phone"));
+                System.out.println("Email       : " + rs.getString("email"));
+
+                return true;
+
+            } else {
+
+                System.out.println("Customer Not Found!");
+                return false;
+            }
+        }
+
+    } catch (SQLException e) {
+
+        System.out.println("Error searching customer: " + e.getMessage());
+        return false;
+    }
+}
 }
