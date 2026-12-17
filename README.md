@@ -10,6 +10,8 @@
 
 It manages customers, services, service counters, priority tokens, live queues, background admin notifications, and multithreaded analytics reports from a clean console interface.
 
+> **Exam & Teammate Prep:** See [docs/EXAM_AND_TEAM_GUIDE.md](docs/EXAM_AND_TEAM_GUIDE.md) for a complete end-to-end walkthrough, technical breakdown of the terminal UI & 8-bit sound synthesizer, and viva Q&A.
+
 ---
 
 ## Screenshots
@@ -112,6 +114,7 @@ QFlow/
 │   │   └── cards-reports.png
 │   ├── architecture.md
 │   ├── database-design.md
+│   ├── EXAM_AND_TEAM_GUIDE.md
 │   ├── integration-contracts.md
 │   └── requirements.md
 ├── sql/
