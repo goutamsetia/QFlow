@@ -1,186 +1,212 @@
-QFlow – Smart Queue Management System
-QFlow is a Java-based, MySQL-powered Smart Queue Management System that helps an organization manage customers, services, service counters, tokens, and waiting queues through a menu-driven console application.
+# QFlow — Smart Queue Management System
 
-The application provides separate modules for customer management, service management, token management, queue operations, administration, and reports.
-Features
-1. Admin access
-- Register an administrator when no admin account exists.
-- Log in before accessing the main application.
-- Admin records include a username, password hash, full name, and role.
-2. Customer management
-- Add and view customer records.
-- Search for a customer by ID.
-- Update customer details.
-- Delete customer records when database relationships allow it.
-- Import customer records from a CSV file.
-3. Service management
-- Add, view, search, update, and delete services.
-- Store a service description and average service time.
-- Enable or disable services.
-4. Token management
-- Generate a token for a customer and selected service.
-- Assign a priority: NORMAL, SENIOR, or EMERGENCY.
-- Calculate an estimated waiting time using the service's average time and the number of waiting tokens.
-- View all tokens, search by token ID, and view tokens belonging to a customer.
-- Update token status and cancel tokens.
-- Export token records to CSV.
-Token numbers are generated using the next available number for the issue date. The database enforces uniqueness for the combination of token_number and issue_date.
-5. Queue management
-- View the current queue.
-- Call the next eligible token for a counter.
-- View tokens currently being served.
-- Mark a service as completed.
-6. Reports and analytics
-The reports module includes:
-- Overall token summary.
-- Service-wise report.
-- Daily token report.
-- Average service time.
-- Priority-wise report.
-- Counter performance report.
-- Option to generate reports in parallel.
-Technology stack
-Technology	Usage
-Java 17	Application logic
-MySQL	Persistent data storage
-JDBC	Java-to-MySQL connectivity
-Maven	Dependency management and build
-MySQL Connector/J 9.5.0	MySQL JDBC driver
-Java Enums	Priority levels, token statuses, service categories, and user roles
-Java Streams	Stream demonstration
+![Java](https://img.shields.io/badge/Java-17%2B-orange?style=for-the-badge&logo=openjdk&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8.x-4479A1?style=for-the-badge&logo=mysql&logoColor=white)
+![Maven](https://img.shields.io/badge/Maven-Build-C71A36?style=for-the-badge&logo=apachemaven&logoColor=white)
+![Terminal UI](https://img.shields.io/badge/Terminal%20UI-256--Color%20ANSI-00d9ff?style=for-the-badge)
+![Audio](https://img.shields.io/badge/Audio-8--Bit%20Chiptune-ff66b2?style=for-the-badge)
+
+**QFlow** is a Java-based, MySQL-powered **Smart Queue Management System** featuring an interactive **256-color ANSI terminal frontend**, live **snowfall splash animation**, per-module color themes, and synthesized **8-bit Mario-style chiptune sound effects**.
+
+It manages customers, services, service counters, priority tokens, live queues, background admin notifications, and multithreaded analytics reports from a clean console interface.
+
+---
+
+## Screenshots
+
+### 1. Animated Snowfall Splash Screen & `[ENTER]` Launch
+Displays an animated multi-layer snowfall sky around a shifting gradient **QFLOW** banner with an 8-bit opening fanfare before launching into the system.
+
+<p align="center">
+  <img src="docs/screenshots/splash-snowfall.png" alt="QFlow Snowfall Splash Screen" width="720" />
+</p>
+
+### 2. Admin Portal & Main Menu
+Every module uses a dedicated color palette, gradient borders, rainbow dividers, colored option icons, and animated spinners/progress bars.
+
+<table>
+  <tr>
+    <td align="center" width="50%">
+      <strong>Admin Portal</strong><br/>
+      <img src="docs/screenshots/admin-portal.png" alt="QFlow Admin Portal" width="100%" />
+    </td>
+    <td align="center" width="50%">
+      <strong>Main Menu</strong><br/>
+      <img src="docs/screenshots/main-menu.png" alt="QFlow Main Menu" width="100%" />
+    </td>
+  </tr>
+</table>
+
+### 3. Styled Token Slips, Live Counters & Reports
+Status pills (`WAITING`, `SERVING`, `COMPLETED`, `CANCELLED`) and priority badges (`⚡ EMERGENCY`, `★ SENIOR`, `◆ NORMAL`) appear across token slips, queue views, and analytics cards.
+
+<p align="center">
+  <img src="docs/screenshots/cards-reports.png" alt="QFlow Token Slip, Now Serving, and Summary Report Cards" width="680" />
+</p>
+
+---
+
+## Terminal UI & Audio Highlights
+
+| Feature | Details |
+| :--- | :--- |
+| **Snowfall Splash Screen** | Live multi-layer falling snow (`*`, `✦`, `✧`, `•`, `·`, `°`) with wind drift around the **QFLOW** logo; press `[ENTER]` to play the launch progress bar and start. |
+| **256-Color Module Themes** | Distinct color themes in `TerminalUI` for **Main**, **Admin**, **Customer**, **Service**, **Token**, **Queue**, **Reports**, and **Notifications**. |
+| **8-Bit Chiptune Audio** | Pure-Java `javax.sound.sampled` NES-style pulse + triangle synthesizer in `SoundEffects`: opening fanfare, `[ENTER]` coin pickup, prompt tick, text/choice confirm blip, `1-UP` login chime, warning/error buzzes, and descending exit chime. |
+| **Safe Input Parsing** | Numeric and text prompts handle invalid entries gracefully without `InputMismatchException` crashes. |
+| **Environment Toggles** | Set `NO_COLOR=1` to disable ANSI colors or `QFLOW_MUTE=1` to mute sound effects. |
+
+---
+
+## Core Features
+
+1. **Admin Access & Authentication**
+   - Register new administrator accounts (PBKDF2-HMAC-SHA256 salted password hashes).
+   - Authenticate admins before unlocking the main dashboard.
+2. **Customer Management**
+   - Add, view, search by ID, update, and delete customer records (respecting foreign-key constraints).
+   - Bulk import customers from CSV with field validation and duplicate detection.
+3. **Service Management**
+   - Create, view, search, update, and delete offered services.
+   - Configure descriptions, average service times (minutes), and active/inactive status.
+4. **Token Management**
+   - Issue daily sequential tokens (`token_number` + `issue_date` unique constraint) with priority levels: `NORMAL`, `SENIOR`, `EMERGENCY`.
+   - Automatically calculate estimated wait time from service duration and active queue depth.
+   - View all tokens, search by token ID or customer ID, update statuses, cancel `WAITING` tokens, and export to `qflow_tokens.csv`.
+5. **Queue Management**
+   - View the live `WAITING` queue ordered by priority (`EMERGENCY` → `SENIOR` → `NORMAL`) and arrival time.
+   - Dispatch the next eligible token to an active idle counter, view `SERVING` tokens, and mark services `COMPLETED`.
+6. **Reports & Analytics**
+   - Token Summary, Service-wise Report, Daily Token Report, Average Service Time, Priority-wise Report, and Counter Performance Report.
+   - Multithreaded parallel report generation (`ExecutorService`) with completion notifications.
+7. **Admin Notifications & Live Monitor**
+   - Background `NotificationMonitor` checks every minute for queue overload (`> 10` waiting tokens) and inactive counters.
+   - View unread counts, inspect alert cards, and mark notifications as read.
+
+---
+
+## Technology Stack
+
+| Technology | Usage |
+| :--- | :--- |
+| **Java 17+** | Core application logic, streams, concurrency, and `javax.sound.sampled` audio |
+| **ANSI 256-Color + Unicode** | Rich terminal graphics, animations, cards, and status badges |
+| **MySQL 8.x** | Persistent relational storage |
+| **JDBC (`mysql-connector-j`)** | Java-to-MySQL database connectivity |
+| **Apache Maven / `mvnw`** | Dependency management and build |
+| **JUnit 5** | Unit testing (`src/test/java`) |
+
+---
+
+## Project Structure
 
 ```text
 QFlow/
 ├── pom.xml
+├── mvnw / mvnw.cmd
+├── docs/
+│   ├── screenshots/
+│   │   ├── splash-snowfall.png
+│   │   ├── admin-portal.png
+│   │   ├── main-menu.png
+│   │   └── cards-reports.png
+│   ├── architecture.md
+│   ├── database-design.md
+│   ├── integration-contracts.md
+│   └── requirements.md
 ├── sql/
 │   ├── schema.sql
 │   ├── sample_data.sql
 │   └── queries.sql
 ├── exports/
-│   └── .gitkeep
 └── src/
-    └── main/
-        └── java/
-            └── com/qflow/
-                ├── admin/
-                │   ├── AdminDAO.java
-                │   └── AdminMenu.java
-                ├── app/
-                │   ├── Main.java
-                │   └── CustomerTest.java
-                ├── customer/
-                │   ├── CustomerDAO.java
-                │   └── CustomerMenu.java
-                ├── database/
-                │   ├── DatabaseConfig.java
-                │   └── DatabaseConnectionTest.java
-                ├── enums/
-                │   ├── PriorityLevel.java
-                │   ├── ServiceCategory.java
-                │   ├── TokenStatus.java
-                │   └── UserRole.java
-                ├── queue/
-                │   ├── QueueDAO.java
-                │   └── QueueMenu.java
-                ├── reports/
-                │   ├── ReportsDAO.java
-                │   └── ReportsMenu.java
-                ├── service/
-                │   ├── ServiceDAO.java
-                │   └── ServiceMenu.java
-                ├── streams/
-                │   └── StreamDemo.java
-                └── token/
-                    ├── TokenDAO.java
-                    └── TokenMenu.java
+    ├── main/java/com/qflow/
+    │   ├── admin/          # AdminDAO, AdminMenu
+    │   ├── app/            # Main entrypoint & CustomerTest
+    │   ├── customer/       # CustomerDAO, CustomerMenu
+    │   ├── database/       # DatabaseConfig, DatabaseConnectionTest
+    │   ├── enums/          # PriorityLevel, ServiceCategory, TokenStatus, UserRole
+    │   ├── exception/      # QFlowException, ValidationException
+    │   ├── model/          # Domain models, enums & DTOs
+    │   ├── notifications/  # NotificationDAO, NotificationMenu, NotificationMonitor
+    │   ├── queue/          # QueueDAO, QueueMenu, QueueManager, PriorityQueueManager
+    │   ├── reports/        # ReportsDAO, ReportsMenu
+    │   ├── repository/     # Repository interfaces
+    │   ├── service/        # ServiceDAO, ServiceMenu, CustomerService, TokenService
+    │   ├── streams/        # StreamDemo
+    │   ├── token/          # TokenDAO, TokenMenu
+    │   ├── ui/             # TerminalUI (colors/snowfall/cards) & SoundEffects (8-bit synth)
+    │   └── util/           # InputValidator, TokenGenerator
+    └── test/java/com/qflow/
 ```
-Database design
-The SQL schema creates six main tables:
-Table	Purpose
-Customer	Stores customer details
-Service	Stores the services offered
-Counter	Stores service counters and their associated services
-Token	Stores issued tokens, priority, status, and estimated waiting time
-ServiceHistory	Stores service start/completion information and remarks
-Admin	Stores administrator/staff login records and roles
 
+---
 
-The schema uses primary keys, foreign keys, unique constraints, and MySQL ENUM columns to maintain relationships and valid values.
-Token priorities
-- NORMAL
-- SENIOR
-- EMERGENCY
-Token statuses
-The database currently defines these token statuses:
-- WAITING – token is waiting in the queue.
-- SERVING – customer is being served.
-- COMPLETED – service has been completed.
-- CANCELLED – token has been cancelled.
-Service categories
-The Java enum defines:
-- GENERAL
-- BILLING
-- ENQUIRY
-- DOCUMENTATION
-Setup and installation
-Prerequisites
-Install the following:
-- JDK 17 or later.
-- MySQL Server.
-- Apache Maven.
-- An IDE such as IntelliJ IDEA, Eclipse, or Visual Studio Code (optional).
-1. Clone the repository
-git clone <YOUR_GITHUB_REPOSITORY_URL>
+## Database Design
+
+| Table | Purpose |
+| :--- | :--- |
+| `Customer` | Stores customer profiles (`customer_id`, `name`, `phone`, `email`) |
+| `Service` | Stores offered services, descriptions, average durations, and active status |
+| `Counter` | Maps service counters to services and active availability |
+| `Token` | Tracks issued tokens, priority (`NORMAL`, `SENIOR`, `EMERGENCY`), status (`WAITING`, `SERVING`, `COMPLETED`, `CANCELLED`), and estimated wait time |
+| `ServiceHistory` | Records start/completion timestamps, service duration, and remarks |
+| `Admin` | Stores administrator/staff credentials and roles |
+| `AdminNotification` | Stores system alerts (`WARNING`, `ALERT`, `SUCCESS`) and read state |
+
+---
+
+## Setup & Running
+
+### Prerequisites
+- **JDK 17+** (tested with Temurin JDK 25 targeting `--release 17`)
+- **MySQL Server 8.x**
+- **Apache Maven** or included `./mvnw` wrapper
+
+### 1. Clone the repository
+```bash
+git clone https://github.com/goutamsetia/QFlow.git
 cd QFlow
-2. Create the database
-Open MySQL and run:
+```
+
+### 2. Create and initialize the database
+```sql
 CREATE DATABASE qflow;
 USE qflow;
-3. Create the tables
-Run the schema file:
+```
+Load the schema and optional sample data:
+```bash
 mysql -u root -p qflow < sql/schema.sql
-Alternatively, open sql/schema.sql in MySQL Workbench and execute it after selecting the qflow database.
-4. Configure the database connection
-Open:
-src/main/java/com/qflow/database/DatabaseConfig.java
-Update the connection details to match your local MySQL setup:
+mysql -u root -p qflow < sql/sample_data.sql
+```
+
+### 3. Configure database credentials
+Update `src/main/java/com/qflow/database/DatabaseConfig.java` to match your local MySQL settings:
+```java
 public static final String URL = "jdbc:mysql://127.0.0.1:3306/qflow";
 public static final String USERNAME = "root";
 public static final String PASSWORD = "your_mysql_password";
-Do not commit real database passwords to a public repository. Use environment variables or a local configuration file for credentials before deploying the application.
-5. (Optional) Insert sample data
-Run the sample data script if you want pre-filled customers, services, counters, and tokens:
-mysql -u root -p qflow < sql/sample_data.sql
-6. Build the project
-From the project root, run:
-mvn clean package
-7. Run the application
-Run the main class:
-com.qflow.app.Main
-You can also run it from an IDE after Maven has downloaded the MySQL Connector/J dependency.
+```
+> **Note:** Do not commit real credentials to a public repository.
 
-The application first displays the admin access menu. After successful login, the QFlow main menu provides:
-1. Customer Management
-2. Service Management
-3. Token Management
-4. Queue Management
-5. Reports & Analytics
-6. Exit Application
-SQL resources
-- sql/schema.sql – creates the database tables and relationships.
-- sql/sample_data.sql – inserts sample services, customers, counters, and tokens.
-- sql/queries.sql – contains additional SQL queries for the project.
-Notes
-- The project is a console-based Java application; it does not currently include a web or mobile frontend.
-- The application expects a MySQL database named qflow at the connection URL configured in DatabaseConfig.java.
-- CSV import/export features depend on the file paths supplied or used by the application.
-- The sample data script is optional. Do not run it repeatedly on a database that already contains the same explicit IDs unless you intend to reset or replace that data.
-- Configure database credentials locally before running the application.
-Future improvements
-Possible extensions include:
-- A graphical web interface for customers and staff.
-- Live queue updates and display screens.
-- SMS or email notifications when a token is approaching.
-- Configurable queue and priority policies.
-- Secure externalized configuration and stronger authentication controls.
-QFlow – Manage queues smarter.
+### 4. Compile & Run
+Using `javac` directly (UI preview without extra Maven plugins):
+```bash
+mkdir -p target/classes
+javac --release 17 -d target/classes $(find src/main/java -name "*.java")
+java -cp "target/classes:path/to/mysql-connector-j.jar" com.qflow.app.Main
+```
+Or run `com.qflow.app.Main` directly from IntelliJ IDEA / VS Code after importing `pom.xml` so `mysql-connector-j` is on the runtime classpath.
+
+### Optional Flags
+```bash
+QFLOW_MUTE=1 java -cp ... com.qflow.app.Main   # Disable 8-bit sound effects
+NO_COLOR=1   java -cp ... com.qflow.app.Main   # Disable ANSI colors
+```
+
+---
+
+## License & Credits
+
+Built for smart queue management with Java, MySQL, 256-color ANSI terminal graphics, and synthesized 8-bit audio.  
+**QFlow — Manage queues smarter.**
