@@ -1,5 +1,6 @@
 package com.qflow.queue;
 import com.qflow.database.DatabaseConfig;
+import com.qflow.ui.TerminalUI;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -38,37 +39,36 @@ public void viewCurrentQueue() {
          PreparedStatement pst = con.prepareStatement(sql);
          ResultSet rs = pst.executeQuery()) {
 
-        System.out.println("\n========== CURRENT QUEUE ==========");
+        TerminalUI.printSection(TerminalUI.Theme.QUEUE, "CURRENT QUEUE");
 
             List<String> queueRecords = new ArrayList<>();
 
         while (rs.next()) {
 
     String record =
-            "----------------------------------\n"
-          + "Token ID       : " + rs.getInt("token_id") + "\n"
-          + "Token Number   : " + rs.getInt("token_number") + "\n"
-          + "Customer Name  : " + rs.getString("name") + "\n"
-          + "Service        : " + rs.getString("service_name") + "\n"
-          + "Priority       : " + rs.getString("priority") + "\n"
-          + "Status         : " + rs.getString("status") + "\n"
-          + "Estimated Wait : " + rs.getInt("estimated_wait_time") + " minutes\n"
-          + "Counter        : " + rs.getString("counter_name");
+            TerminalUI.EMERALD + "  ┌─ ★ QUEUE TOKEN ──────────────────────────────────────────┐\n" + TerminalUI.RESET
+          + "  " + TerminalUI.EMERALD + "│ " + TerminalUI.CYAN + "Token ID       : " + TerminalUI.WHITE + rs.getInt("token_id") + "\n" + TerminalUI.RESET
+          + "  " + TerminalUI.EMERALD + "│ " + TerminalUI.CYAN + "Token Number   : " + TerminalUI.AMBER + TerminalUI.BOLD + rs.getInt("token_number") + "\n" + TerminalUI.RESET
+          + "  " + TerminalUI.EMERALD + "│ " + TerminalUI.CYAN + "Customer Name  : " + TerminalUI.FROST + rs.getString("name") + "\n" + TerminalUI.RESET
+          + "  " + TerminalUI.EMERALD + "│ " + TerminalUI.CYAN + "Service        : " + TerminalUI.MAGENTA + rs.getString("service_name") + "\n" + TerminalUI.RESET
+          + "  " + TerminalUI.EMERALD + "│ " + TerminalUI.CYAN + "Priority       : " + TerminalUI.formatPriority(rs.getString("priority")) + "\n"
+          + "  " + TerminalUI.EMERALD + "│ " + TerminalUI.CYAN + "Status         : " + TerminalUI.formatStatus(rs.getString("status")) + "\n"
+          + "  " + TerminalUI.EMERALD + "│ " + TerminalUI.CYAN + "Estimated Wait : " + TerminalUI.LIME + rs.getInt("estimated_wait_time") + " minutes\n" + TerminalUI.RESET
+          + "  " + TerminalUI.EMERALD + "│ " + TerminalUI.CYAN + "Counter        : " + TerminalUI.SKY + rs.getString("counter_name") + "\n" + TerminalUI.RESET
+          + TerminalUI.EMERALD + "  └──────────────────────────────────────────────────────────┘" + TerminalUI.RESET;
 
     queueRecords.add(record);
 }
 
         if (queueRecords.isEmpty()) {
-    System.out.println("No customers are currently waiting!");
+    TerminalUI.printWarning("No customers are currently waiting!");
 } else {
    queueRecords.stream()
             .forEach(System.out::println);
 }
 
-        System.out.println("===================================");
-
     } catch (SQLException e) {
-        System.out.println("Error viewing queue: " + e.getMessage());
+        TerminalUI.printError("Error viewing queue: " + e.getMessage());
     }
 }
 
@@ -118,7 +118,7 @@ public void callNextToken(int counterId) {
             try (ResultSet checkRs = checkPst.executeQuery()) {
 
                 if (checkRs.next() && checkRs.getInt(1) > 0) {
-                    System.out.println("This counter is already serving a customer!");
+                    TerminalUI.printWarning("This counter is already serving a customer!");
                     return;
                 }
             }
@@ -146,24 +146,26 @@ public void callNextToken(int counterId) {
 
                         if (rows > 0) {
 
-                            System.out.println("\n===== TOKEN CALLED =====");
-                            System.out.println("Token Number : " + rs.getInt("token_number"));
-                            System.out.println("Customer     : " + rs.getString("name"));
-                            System.out.println("Service      : " + rs.getString("service_name"));
-                            System.out.println("Priority     : " + rs.getString("priority"));
-                            System.out.println("Counter ID   : " + counterId);
-                            System.out.println("Status       : SERVING");
+                            TerminalUI.printSuccess("TOKEN CALLED!");
+                            TerminalUI.printCardHeader(TerminalUI.Theme.QUEUE, "NOW SERVING");
+                            TerminalUI.printField("Token Number", rs.getInt("token_number"));
+                            TerminalUI.printField("Customer", rs.getString("name"));
+                            TerminalUI.printField("Service", rs.getString("service_name"));
+                            TerminalUI.printField("Priority", TerminalUI.formatPriority(rs.getString("priority")));
+                            TerminalUI.printField("Counter ID", counterId);
+                            TerminalUI.printField("Status", TerminalUI.formatStatus("SERVING"));
+                            TerminalUI.printCardFooter();
                         }
                     }
 
                 } else {
-                    System.out.println("No waiting tokens for this counter!");
+                    TerminalUI.printWarning("No waiting tokens for this counter!");
                 }
             }
         }
 
     } catch (SQLException e) {
-        System.out.println("Error calling next token: " + e.getMessage());
+        TerminalUI.printError("Error calling next token: " + e.getMessage());
     }
 }
 
@@ -188,7 +190,7 @@ public void viewServingTokens() {
          PreparedStatement pst = con.prepareStatement(sql);
          ResultSet rs = pst.executeQuery()) {
 
-        System.out.println("\n========== SERVING TOKENS ==========");
+        TerminalUI.printSection(TerminalUI.Theme.QUEUE, "SERVING TOKENS");
 
         boolean found = false;
 
@@ -196,23 +198,22 @@ public void viewServingTokens() {
 
             found = true;
 
-            System.out.println("----------------------------------");
-            System.out.println("Token Number : " + rs.getInt("token_number"));
-            System.out.println("Customer     : " + rs.getString("name"));
-            System.out.println("Service      : " + rs.getString("service_name"));
-            System.out.println("Priority     : " + rs.getString("priority"));
-            System.out.println("Counter      : " + rs.getString("counter_name"));
-            System.out.println("Status       : " + rs.getString("status"));
+            TerminalUI.printCardHeader(TerminalUI.Theme.QUEUE, "COUNTER: " + rs.getString("counter_name"));
+            TerminalUI.printField("Token Number", rs.getInt("token_number"));
+            TerminalUI.printField("Customer", rs.getString("name"));
+            TerminalUI.printField("Service", rs.getString("service_name"));
+            TerminalUI.printField("Priority", TerminalUI.formatPriority(rs.getString("priority")));
+            TerminalUI.printField("Counter", rs.getString("counter_name"));
+            TerminalUI.printField("Status", TerminalUI.formatStatus(rs.getString("status")));
+            TerminalUI.printCardFooter();
         }
 
         if (!found) {
-            System.out.println("No customers are currently being served!");
+            TerminalUI.printWarning("No customers are currently being served!");
         }
 
-        System.out.println("====================================");
-
     } catch (SQLException e) {
-        System.out.println("Error viewing serving tokens: " + e.getMessage());
+        TerminalUI.printError("Error viewing serving tokens: " + e.getMessage());
     }
 }
 
@@ -238,16 +239,13 @@ public void completeService(int tokenId) {
         int rows = pst.executeUpdate();
 
         if (rows > 0) {
-            System.out.println("Service completed successfully!");
-            System.out.println("Counter is now available.");
+            TerminalUI.printSuccess("Service completed successfully! Counter is now available.");
         } else {
-            System.out.println(
-                "Token not found or token is not currently SERVING!"
-            );
+            TerminalUI.printError("Token not found or token is not currently SERVING!");
         }
 
     } catch (SQLException e) {
-        System.out.println("Error completing service: " + e.getMessage());
+        TerminalUI.printError("Error completing service: " + e.getMessage());
     }
 }
 

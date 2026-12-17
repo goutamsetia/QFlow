@@ -3,6 +3,7 @@ package com.qflow.token;
 
 import com.qflow.database.DatabaseConfig;
 import com.qflow.enums.TokenStatus;
+import com.qflow.ui.TerminalUI;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.PreparedStatement;
@@ -66,7 +67,7 @@ try (PreparedStatement pst = con.prepareStatement(waitSql)) {
 
         } else {
 
-            System.out.println("Service not found or inactive!");
+            TerminalUI.printError("Service not found or inactive!");
             return false;
         }
     }
@@ -96,10 +97,13 @@ try (PreparedStatement pst = con.prepareStatement(waitSql)) {
                 int rows = pst.executeUpdate();
 
                 if (rows > 0) {
-                    System.out.println("\nTOKEN GENERATED SUCCESSFULLY!");
-                    System.out.println("Token Number: " + tokenNumber);
-                    System.out.println("Estimated Wait: " + estimatedWaitTime + " minutes");
-                    System.out.println("Status      : WAITING");
+                    TerminalUI.printSuccess("TOKEN GENERATED SUCCESSFULLY!");
+                    TerminalUI.printCardHeader(TerminalUI.Theme.TOKEN, "TOKEN SLIP");
+                    TerminalUI.printField("Token Number", tokenNumber);
+                    TerminalUI.printField("Priority", TerminalUI.formatPriority(priority));
+                    TerminalUI.printField("Estimated Wait", estimatedWaitTime + " minutes");
+                    TerminalUI.printField("Status", TerminalUI.formatStatus("WAITING"));
+                    TerminalUI.printCardFooter();
                     return true;
                 }
             }
@@ -136,43 +140,29 @@ try (PreparedStatement pst = con.prepareStatement(waitSql)) {
             ResultSet rs = pst.executeQuery()
         ) {
 
-            System.out.println("\n========== ALL TOKENS ==========");
+            TerminalUI.printSection(TerminalUI.Theme.TOKEN, "ALL TOKENS");
 
             boolean found = false;
 
             while (rs.next()) {
 
                 found = true;
+                int tokenId = rs.getInt("token_id");
 
-                System.out.println("\nToken ID       : "
-                        + rs.getInt("token_id"));
-
-                System.out.println("Token Number   : "
-                        + rs.getInt("token_number"));
-
-                System.out.println("Customer Name  : "
-                        + rs.getString("customer_name"));
-
-                System.out.println("Service        : "
-                        + rs.getString("service_name"));
-
-                System.out.println("Priority       : "
-                        + rs.getString("priority"));
-
-                System.out.println("Status         : "
-                        + rs.getString("status"));
-
-                System.out.println("Estimated Wait : "
-                        + rs.getInt("estimated_wait_time") + " minutes");
-
-                System.out.println("Issue Date     : "
-                        + rs.getDate("issue_date"));
-
-                System.out.println("--------------------------------");
+                TerminalUI.printCardHeader(TerminalUI.Theme.TOKEN, "TOKEN #" + rs.getInt("token_number") + " (ID: " + tokenId + ")");
+                TerminalUI.printField("Token ID", tokenId);
+                TerminalUI.printField("Token Number", rs.getInt("token_number"));
+                TerminalUI.printField("Customer Name", rs.getString("customer_name"));
+                TerminalUI.printField("Service", rs.getString("service_name"));
+                TerminalUI.printField("Priority", TerminalUI.formatPriority(rs.getString("priority")));
+                TerminalUI.printField("Status", TerminalUI.formatStatus(rs.getString("status")));
+                TerminalUI.printField("Estimated Wait", rs.getInt("estimated_wait_time") + " minutes");
+                TerminalUI.printField("Issue Date", rs.getDate("issue_date"));
+                TerminalUI.printCardFooter();
             }
 
             if (!found) {
-                System.out.println("No tokens found!");
+                TerminalUI.printWarning("No tokens found!");
             }
 
         } catch (SQLException e) {
@@ -210,37 +200,22 @@ try (PreparedStatement pst = con.prepareStatement(waitSql)) {
 
                 if (rs.next()) {
 
-                    System.out.println("\n========== TOKEN DETAILS ==========");
-
-                    System.out.println("Token ID       : "
-                            + rs.getInt("token_id"));
-
-                    System.out.println("Token Number   : "
-                            + rs.getInt("token_number"));
-
-                    System.out.println("Customer Name  : "
-                            + rs.getString("customer_name"));
-
-                    System.out.println("Service        : "
-                            + rs.getString("service_name"));
-
-                    System.out.println("Priority       : "
-                            + rs.getString("priority"));
-
-                    System.out.println("Status         : "
-                            + rs.getString("status"));
-
-                    System.out.println("Estimated Wait : "
-                            + rs.getInt("estimated_wait_time") + " minutes");
-
-                    System.out.println("Issue Date     : "
-                            + rs.getDate("issue_date"));
+                    TerminalUI.printCardHeader(TerminalUI.Theme.TOKEN, "TOKEN DETAILS");
+                    TerminalUI.printField("Token ID", rs.getInt("token_id"));
+                    TerminalUI.printField("Token Number", rs.getInt("token_number"));
+                    TerminalUI.printField("Customer Name", rs.getString("customer_name"));
+                    TerminalUI.printField("Service", rs.getString("service_name"));
+                    TerminalUI.printField("Priority", TerminalUI.formatPriority(rs.getString("priority")));
+                    TerminalUI.printField("Status", TerminalUI.formatStatus(rs.getString("status")));
+                    TerminalUI.printField("Estimated Wait", rs.getInt("estimated_wait_time") + " minutes");
+                    TerminalUI.printField("Issue Date", rs.getDate("issue_date"));
+                    TerminalUI.printCardFooter();
 
                     return true;
 
                 } else {
 
-                    System.out.println("\nToken Not Found!");
+                    TerminalUI.printWarning("Token Not Found!");
                     return false;
                 }
             }
@@ -280,7 +255,7 @@ try (PreparedStatement pst = con.prepareStatement(waitSql)) {
 
             try (ResultSet rs = pst.executeQuery()) {
 
-                System.out.println("\n========== CUSTOMER TOKENS ==========");
+                TerminalUI.printSection(TerminalUI.Theme.TOKEN, "CUSTOMER TOKENS");
 
                 boolean found = false;
 
@@ -288,35 +263,20 @@ try (PreparedStatement pst = con.prepareStatement(waitSql)) {
 
                     found = true;
 
-                    System.out.println("\nToken ID       : "
-                            + rs.getInt("token_id"));
-
-                    System.out.println("Token Number   : "
-                            + rs.getInt("token_number"));
-
-                    System.out.println("Customer Name  : "
-                            + rs.getString("customer_name"));
-
-                    System.out.println("Service        : "
-                            + rs.getString("service_name"));
-
-                    System.out.println("Priority       : "
-                            + rs.getString("priority"));
-
-                    System.out.println("Status         : "
-                            + rs.getString("status"));
-
-                    System.out.println("Estimated Wait : "
-                            + rs.getInt("estimated_wait_time") + " minutes");
-
-                    System.out.println("Issue Date     : "
-                            + rs.getDate("issue_date"));
-
-                    System.out.println("--------------------------------");
+                    TerminalUI.printCardHeader(TerminalUI.Theme.TOKEN, "TOKEN #" + rs.getInt("token_number"));
+                    TerminalUI.printField("Token ID", rs.getInt("token_id"));
+                    TerminalUI.printField("Token Number", rs.getInt("token_number"));
+                    TerminalUI.printField("Customer Name", rs.getString("customer_name"));
+                    TerminalUI.printField("Service", rs.getString("service_name"));
+                    TerminalUI.printField("Priority", TerminalUI.formatPriority(rs.getString("priority")));
+                    TerminalUI.printField("Status", TerminalUI.formatStatus(rs.getString("status")));
+                    TerminalUI.printField("Estimated Wait", rs.getInt("estimated_wait_time") + " minutes");
+                    TerminalUI.printField("Issue Date", rs.getDate("issue_date"));
+                    TerminalUI.printCardFooter();
                 }
 
                 if (!found) {
-                    System.out.println("No tokens found for this customer!");
+                    TerminalUI.printWarning("No tokens found for this customer!");
                 }
             }
 
@@ -329,16 +289,14 @@ try (PreparedStatement pst = con.prepareStatement(waitSql)) {
     public boolean updateTokenStatus(int tokenId, String status) {
                 // Validate token status before updating the database
         if (status == null) {
-            System.out.println("\nInvalid token status!");
-            System.out.println("Allowed statuses: WAITING, SERVING, COMPLETED, CANCELLED");
+            TerminalUI.printError("Invalid token status! Allowed statuses: WAITING, SERVING, COMPLETED, CANCELLED");
             return false;
         }
 
         try {
             TokenStatus.valueOf(status.trim().toUpperCase());
         } catch (IllegalArgumentException e) {
-            System.out.println("\nInvalid token status!");
-            System.out.println("Allowed statuses: WAITING, SERVING, COMPLETED, CANCELLED");
+            TerminalUI.printError("Invalid token status! Allowed statuses: WAITING, SERVING, COMPLETED, CANCELLED");
             return false;
         }
 
@@ -366,14 +324,14 @@ try (PreparedStatement pst = con.prepareStatement(waitSql)) {
 
             if (rows > 0) {
 
-                System.out.println("\nTOKEN STATUS UPDATED SUCCESSFULLY!");
-                System.out.println("New Status: " + status);
+                TerminalUI.printSuccess("TOKEN STATUS UPDATED SUCCESSFULLY!");
+                TerminalUI.printInfo("New Status: " + TerminalUI.formatStatus(status));
 
                 return true;
 
             } else {
 
-                System.out.println("\nToken Not Found!");
+                TerminalUI.printWarning("Token Not Found!");
                 return false;
             }
 
@@ -406,14 +364,12 @@ try (PreparedStatement pst = con.prepareStatement(waitSql)) {
 
             if (rows > 0) {
 
-                System.out.println("\nTOKEN CANCELLED SUCCESSFULLY!");
+                TerminalUI.printSuccess("TOKEN CANCELLED SUCCESSFULLY!");
                 return true;
 
             } else {
 
-                System.out.println(
-                    "\nCancellation failed! Token not found or is not WAITING."
-                );
+                TerminalUI.printError("Cancellation failed! Token not found or is not WAITING.");
 
                 return false;
             }
@@ -473,12 +429,12 @@ try (PreparedStatement pst = con.prepareStatement(waitSql)) {
                 );
             }
 
-            System.out.println("\nTOKENS EXPORTED SUCCESSFULLY!");
-            System.out.println("File Name: qflow_tokens.csv");
+            TerminalUI.printSuccess("TOKENS EXPORTED SUCCESSFULLY!");
+            TerminalUI.printInfo("File Name: " + TerminalUI.CYAN + "qflow_tokens.csv" + TerminalUI.RESET);
 
         } catch (SQLException | IOException e) {
 
-            System.out.println("Error exporting tokens: " + e.getMessage());
+            TerminalUI.printError("Error exporting tokens: " + e.getMessage());
         }
     }
 }

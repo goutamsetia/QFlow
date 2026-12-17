@@ -1,7 +1,7 @@
-
 package com.qflow.queue;
 
 import java.util.Scanner;
+import com.qflow.ui.TerminalUI;
 
 public class QueueMenu {
 
@@ -11,16 +11,18 @@ public class QueueMenu {
         int choice;
 
         do {
-            System.out.println("\n========== QUEUE MANAGEMENT ==========");
-            System.out.println("1. View Current Queue");
-            System.out.println("2. Call Next Token");
-            System.out.println("3. View Serving Tokens");
-            System.out.println("4. Complete Service");
-            System.out.println("0. Back to Main Menu");
-            System.out.print("Enter your choice: ");
+            TerminalUI.printHeader(TerminalUI.Theme.QUEUE, "QUEUE MANAGEMENT", "Live waiting queue & counter dispatch");
+            TerminalUI.printMenuLead("Select a queue operation:");
 
-            choice = readInt(sc);
-           
+            TerminalUI.printMenuOption(1, "View Current Queue");
+            TerminalUI.printMenuOption(2, "Call Next Token");
+            TerminalUI.printMenuOption(3, "View Serving Tokens");
+            TerminalUI.printMenuOption(4, "Complete Service");
+            TerminalUI.printMenuOption(0, "Back to Main Menu");
+
+            TerminalUI.printMenuDivider();
+
+            choice = TerminalUI.readInt(sc, "Enter your choice (0-4): ");
 
             switch (choice) {
 
@@ -28,38 +30,29 @@ public class QueueMenu {
                     dao.viewCurrentQueue();
                     break;
 
-                case 0:
-                    System.out.println("Returning to Main Menu...");
-                    break;
                 case 2:
-                    System.out.print("Enter Counter ID: ");
-                    int counterId = readInt(sc);
-
+                    int counterId = TerminalUI.readInt(sc, "Enter Counter ID: ");
+                    TerminalUI.showSpinner("Dispatching next priority token", 240);
                     dao.callNextToken(counterId);
                     break;
+
                 case 3:
                     dao.viewServingTokens();
                     break;
-                case 4:
-                    System.out.print("Enter Token ID to complete service: ");
-                    int tokenId = readInt(sc);
 
+                case 4:
+                    int tokenId = TerminalUI.readInt(sc, "Enter Token ID to complete service: ");
                     dao.completeService(tokenId);
                     break;
 
+                case 0:
+                    TerminalUI.printInfo("Returning to Main Menu...");
+                    break;
+
                 default:
-                    System.out.println("Invalid choice! Try again.");
+                    TerminalUI.printError("Invalid choice! Try again.");
             }
 
         } while (choice != 0);
-    }
-        private int readInt(Scanner sc) {
-        while (true) {
-            try {
-                return Integer.parseInt(sc.nextLine().trim());
-            } catch (NumberFormatException e) {
-                System.out.print("Please enter a number: ");
-            }
-        }
     }
 }

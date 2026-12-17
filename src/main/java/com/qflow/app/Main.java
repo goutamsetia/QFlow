@@ -1,4 +1,3 @@
-
 package com.qflow.app;
 
 import java.util.Scanner;
@@ -10,18 +9,24 @@ import com.qflow.reports.ReportsMenu;
 import com.qflow.admin.AdminMenu;
 import com.qflow.notifications.NotificationMenu;
 import com.qflow.notifications.NotificationMonitor;
+import com.qflow.ui.TerminalUI;
+
 public class Main {
 
     public static void main(String[] args) {
 
         Scanner sc = new Scanner(System.in);
+
+        // Startup QFLOW splash screen before anything starts
+        TerminalUI.showSplashScreen(sc);
+
         AdminMenu adminMenu = new AdminMenu();
 
         boolean loggedIn = adminMenu.showMenu(sc);
 
         if (!loggedIn) {
-          sc.close();
-         return;
+            sc.close();
+            return;
         }
 
         CustomerMenu customerMenu = new CustomerMenu();
@@ -29,70 +34,48 @@ public class Main {
         TokenMenu tokenMenu = new TokenMenu();
         QueueMenu queueMenu = new QueueMenu();
         ReportsMenu reportsMenu = new ReportsMenu();
-        NotificationMonitor notificationMonitor =
-        new NotificationMonitor();
+        NotificationMonitor notificationMonitor = new NotificationMonitor();
 
-notificationMonitor.startMonitoring();
+        notificationMonitor.startMonitoring();
         NotificationMenu notificationMenu = new NotificationMenu();
 
         int choice;
 
-        // Welcome Screen
-        System.out.println("\n");
-        System.out.println("************************************************");
-        System.out.println("*                                              *");
-        System.out.println("*                  Q F L O W                   *");
-        System.out.println("*                                              *");
-        System.out.println("*        SMART QUEUE MANAGEMENT SYSTEM         *");
-        System.out.println("*                                              *");
-        System.out.println("************************************************");
-
-        System.out.println("\n       Welcome! We are glad to have you.");
-        System.out.println("       Manage your queues smarter with QFlow.");
-        System.out.println("\n       Starting QFlow System...");
-        
-        System.out.println("\n************************************************");
+        TerminalUI.printCompactBanner();
+        TerminalUI.showSpinner("Initializing QFlow Modules", 300);
+        TerminalUI.printSuccess("Welcome! QFlow System is up and running.");
 
         do {
 
-            System.out.println("\n");
-            System.out.println("================================================");
-            System.out.println("                 QFLOW MAIN MENU                ");
-            System.out.println("================================================");
+            TerminalUI.printHeader(TerminalUI.Theme.MAIN, "QFLOW MAIN MENU", "Select a module to manage operations");
+            TerminalUI.printMenuLead("Please select an option below:");
 
-            System.out.println();
-            System.out.println("       Please select an option below:");
-            System.out.println();
+            TerminalUI.printMenuOption(1, "Customer Management", "Add, view, search, import customers");
+            TerminalUI.printMenuOption(2, "Service Management", "Configure services & wait times");
+            TerminalUI.printMenuOption(3, "Token Management", "Generate, track, export tokens");
+            TerminalUI.printMenuOption(4, "Queue Management", "Call next token & manage counters");
+            TerminalUI.printMenuOption(5, "Reports & Analytics", "Summaries, trends & performance");
+            TerminalUI.printMenuOption(6, "Admin Notifications", "Alerts & unread messages");
+            TerminalUI.printMenuOption(0, "Exit Application");
 
-            System.out.println("       [1]  Customer Management");
-            System.out.println("       [2]  Service Management");
-            System.out.println("       [3]  Token Management");
-            System.out.println("       [4]  Queue Management");
-            System.out.println("       [5]  Reports & Analytics");
-            System.out.println("       [6]  Admin Notifications");
-            System.out.println("       [0]  Exit Application");
+            TerminalUI.printMenuDivider();
 
-            System.out.println();
-            System.out.println("================================================");
-
-System.out.print("  Enter your choice (0-6): ");
-
-            choice = sc.nextInt();
+            choice = TerminalUI.readInt(sc, "Enter your choice (0-6): ");
 
             switch (choice) {
 
                 case 1:
-                    System.out.println("\nWelcome to Customer Management!");
+                    TerminalUI.printInfo("Opening Customer Management...");
                     customerMenu.showMenu(sc);
                     break;
 
                 case 2:
-                    System.out.println("\nWelcome to Service Management!");
+                    TerminalUI.printInfo("Opening Service Management...");
                     serviceMenu.showMenu(sc);
                     break;
 
                 case 3:
-                    System.out.println("\nWelcome to Token Management!");
+                    TerminalUI.printInfo("Opening Token Management...");
                     tokenMenu.showMenu(sc);
                     break;
 
@@ -103,25 +86,22 @@ System.out.print("  Enter your choice (0-6): ");
                 case 5:
                     reportsMenu.showMenu(sc);
                     break;
+
                 case 6:
                     notificationMenu.showMenu(sc);
                     break;
+
                 case 0:
-                    System.out.println("\n================================================");
-                    System.out.println("              THANK YOU FOR USING QFLOW         ");
-                    System.out.println("================================================");
-                    System.out.println("       Have a wonderful day!");
-                    System.out.println("       Goodbye! See you again.");
-                    System.out.println("================================================");
+                    TerminalUI.printGoodbye();
                     break;
 
                 default:
-System.out.println("\nInvalid choice! Please select between 0 and 6.");
+                    TerminalUI.printError("Invalid choice! Please select between 0 and 6.");
             }
 
         } while (choice != 0);
 
-notificationMonitor.stopMonitoring();
-sc.close();
+        notificationMonitor.stopMonitoring();
+        sc.close();
     }
 }

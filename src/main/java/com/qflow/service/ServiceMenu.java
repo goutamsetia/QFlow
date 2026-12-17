@@ -1,7 +1,7 @@
-
 package com.qflow.service;
 
 import java.util.Scanner;
+import com.qflow.ui.TerminalUI;
 
 public class ServiceMenu {
 
@@ -13,111 +13,63 @@ public class ServiceMenu {
 
         do {
 
-            System.out.println("\n");
-            System.out.println("================================================");
-            System.out.println("                SERVICE MANAGEMENT              ");
-            System.out.println("================================================");
+            TerminalUI.printHeader(TerminalUI.Theme.SERVICE, "SERVICE MANAGEMENT", "Configure offered services & average durations");
+            TerminalUI.printMenuLead("What would you like to do?");
 
-            System.out.println();
-            System.out.println("       What would you like to do?");
-            System.out.println();
+            TerminalUI.printMenuOption(1, "Add New Service");
+            TerminalUI.printMenuOption(2, "View All Services");
+            TerminalUI.printMenuOption(3, "Search Service By ID");
+            TerminalUI.printMenuOption(4, "Update Service");
+            TerminalUI.printMenuOption(5, "Delete Service");
+            TerminalUI.printMenuOption(0, "Back to Main Menu");
 
-            System.out.println("       [1]  Add New Service");
-            System.out.println("       [2]  View All Services");
-            System.out.println("       [3]  Search Service By ID");
-            System.out.println("       [4]  Update Service");
-            System.out.println("       [5]  Delete Service");
-            System.out.println("       [0]  Back to Main Menu");
+            TerminalUI.printMenuDivider();
 
-            System.out.println();
-            System.out.println("================================================");
-
-            System.out.print("  Enter your choice (0-5): ");
-
-            choice = sc.nextInt();
-            sc.nextLine();
+            choice = TerminalUI.readInt(sc, "Enter your choice (0-5): ");
 
             switch (choice) {
 
-                // 1. ADD SERVICE
                 case 1:
+                    TerminalUI.printSection(TerminalUI.Theme.SERVICE, "ADD NEW SERVICE");
 
-                    System.out.println("\n========== ADD NEW SERVICE ==========");
-
-                    System.out.print("Enter service name: ");
-                    String name = sc.nextLine();
-
-                    System.out.print("Enter description: ");
-                    String description = sc.nextLine();
-
-                    System.out.print("Enter average time (minutes): ");
-                    int averageTime = sc.nextInt();
-                    sc.nextLine();
-
-                    System.out.print("Is this service active? (Y/N): ");
-                    String status = sc.nextLine();
+                    String name = TerminalUI.readLine(sc, "Enter service name: ");
+                    String description = TerminalUI.readLine(sc, "Enter description: ");
+                    int averageTime = TerminalUI.readInt(sc, "Enter average time (minutes): ");
+                    String status = TerminalUI.readLine(sc, "Is this service active? (Y/N): ");
 
                     boolean isActive = status.equalsIgnoreCase("Y");
 
-                    boolean added = dao.addService(
-                            name, description, averageTime, isActive
-                    );
+                    boolean added = dao.addService(name, description, averageTime, isActive);
 
                     if (added) {
-                        System.out.println("\nSERVICE ADDED SUCCESSFULLY!");
+                        TerminalUI.printSuccess("SERVICE ADDED SUCCESSFULLY!");
                     } else {
-                        System.out.println("\nService addition failed!");
+                        TerminalUI.printError("Service addition failed!");
                     }
-
                     break;
 
-
-                // 2. VIEW ALL SERVICES
                 case 2:
-
                     dao.getAllServices();
                     break;
 
-
-                // 3. SEARCH SERVICE
                 case 3:
-
-                    System.out.print("\nEnter Service ID: ");
-                    int searchId = sc.nextInt();
-                    sc.nextLine();
-
+                    int searchId = TerminalUI.readInt(sc, "Enter Service ID: ");
                     dao.getServiceById(searchId);
-
                     break;
 
-
-                // 4. UPDATE SERVICE
                 case 4:
+                    TerminalUI.printSection(TerminalUI.Theme.SERVICE, "UPDATE SERVICE");
 
-                    System.out.println("\n========== UPDATE SERVICE ==========");
-
-                    System.out.print("Enter Service ID to update: ");
-                    int updateId = sc.nextInt();
-                    sc.nextLine();
-
+                    int updateId = TerminalUI.readInt(sc, "Enter Service ID to update: ");
                     boolean serviceExists = dao.getServiceById(updateId);
 
                     if (serviceExists) {
+                        TerminalUI.printInfo("Enter new service details:");
 
-                        System.out.println("\nEnter new service details:");
-
-                        System.out.print("Enter new service name: ");
-                        String newName = sc.nextLine();
-
-                        System.out.print("Enter new description: ");
-                        String newDescription = sc.nextLine();
-
-                        System.out.print("Enter new average time (minutes): ");
-                        int newAverageTime = sc.nextInt();
-                        sc.nextLine();
-
-                        System.out.print("Should this service be active? (Y/N): ");
-                        String newStatus = sc.nextLine();
+                        String newName = TerminalUI.readLine(sc, "Enter new service name: ");
+                        String newDescription = TerminalUI.readLine(sc, "Enter new description: ");
+                        int newAverageTime = TerminalUI.readInt(sc, "Enter new average time (minutes): ");
+                        String newStatus = TerminalUI.readLine(sc, "Should this service be active? (Y/N): ");
 
                         boolean newIsActive = newStatus.equalsIgnoreCase("Y");
 
@@ -130,68 +82,44 @@ public class ServiceMenu {
                         );
 
                         if (updated) {
-                            System.out.println("\nSERVICE UPDATED SUCCESSFULLY!");
+                            TerminalUI.printSuccess("SERVICE UPDATED SUCCESSFULLY!");
                         } else {
-                            System.out.println("\nService update failed!");
+                            TerminalUI.printError("Service update failed!");
                         }
                     }
-
                     break;
 
-
-                // 5. DELETE SERVICE
                 case 5:
+                    TerminalUI.printSection(TerminalUI.Theme.SERVICE, "DELETE SERVICE");
 
-                    System.out.println("\n========== DELETE SERVICE ==========");
-
-                    System.out.print("Enter Service ID to delete: ");
-                    int deleteId = sc.nextInt();
-                    sc.nextLine();
-
+                    int deleteId = TerminalUI.readInt(sc, "Enter Service ID to delete: ");
                     boolean exists = dao.getServiceById(deleteId);
 
                     if (exists) {
-
-                        System.out.print(
-                                "\nAre you sure you want to delete this service? (Y/N): "
-                        );
-
-                        String confirmation = sc.nextLine();
+                        String confirmation = TerminalUI.readLine(sc, "Are you sure you want to delete this service? (Y/N): ");
 
                         if (confirmation.equalsIgnoreCase("Y")) {
-
                             boolean deleted = dao.deleteService(deleteId);
 
                             if (deleted) {
-                                System.out.println("\nSERVICE DELETED SUCCESSFULLY!");
+                                TerminalUI.printSuccess("SERVICE DELETED SUCCESSFULLY!");
                             } else {
-                                System.out.println("\nService deletion failed.");
-                                System.out.println("Please check the message above.");
+                                TerminalUI.printError("Service deletion failed. Please check the message above.");
                             }
-
                         } else if (confirmation.equalsIgnoreCase("N")) {
-
-                            System.out.println("\nService deletion cancelled.");
-
+                            TerminalUI.printWarning("Service deletion cancelled.");
                         } else {
-
-                            System.out.println("\nInvalid confirmation! Enter Y or N.");
+                            TerminalUI.printError("Invalid confirmation! Enter Y or N.");
                         }
                     }
-
                     break;
 
-
-                // 0. BACK TO MAIN MENU
                 case 0:
-
-                    System.out.println("\nReturning to Main Menu...");
+                    TerminalUI.printInfo("Returning to Main Menu...");
                     break;
-
 
                 default:
-
-                    System.out.println("\nInvalid choice! Please select between 0 and 5.");
+                    TerminalUI.printError("Invalid choice! Please select between 0 and 5.");
             }
 
         } while (choice != 0);

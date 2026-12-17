@@ -17,7 +17,7 @@ import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorService;//ExecutorService is the manager of background tasks.It controls worker threads and gives them work.
 import java.util.concurrent.Executors;//Executors is a utility class used to create ExecutorService objects.
 import java.util.concurrent.Future;//A Future represents a task that was given to the executor but may still be running.
-import com.qflow.notifications.NotificationDAO;
+import com.qflow.ui.TerminalUI;
 
 public class ReportsDAO {
 
@@ -42,18 +42,17 @@ public class ReportsDAO {
 
             if (rs.next()) {
 
-                System.out.println("\n========== TOKEN SUMMARY REPORT ==========");
-                System.out.println("Total Tokens     : " + rs.getInt("total_tokens"));
-                System.out.println("Waiting Tokens   : " + rs.getInt("waiting"));
-                System.out.println("Serving Tokens   : " + rs.getInt("serving"));
-                System.out.println("Completed Tokens : " + rs.getInt("completed"));
-                System.out.println("Cancelled Tokens : " + rs.getInt("cancelled"));
-
-                System.out.println("==========================================");
+                TerminalUI.printCardHeader(TerminalUI.Theme.REPORTS, "TOKEN SUMMARY REPORT");
+                TerminalUI.printField("Total Tokens", rs.getInt("total_tokens"));
+                TerminalUI.printField("Waiting Tokens", TerminalUI.AMBER + rs.getInt("waiting") + TerminalUI.RESET);
+                TerminalUI.printField("Serving Tokens", TerminalUI.CYAN + rs.getInt("serving") + TerminalUI.RESET);
+                TerminalUI.printField("Completed Tokens", TerminalUI.EMERALD + rs.getInt("completed") + TerminalUI.RESET);
+                TerminalUI.printField("Cancelled Tokens", TerminalUI.CORAL + rs.getInt("cancelled") + TerminalUI.RESET);
+                TerminalUI.printCardFooter();
             }
 
         } catch (SQLException e) {
-            System.out.println("Error generating report: " + e.getMessage());
+            TerminalUI.printError("Error generating report: " + e.getMessage());
         }
     }
 
@@ -81,7 +80,7 @@ public class ReportsDAO {
              PreparedStatement pst = con.prepareStatement(sql);
              ResultSet rs = pst.executeQuery()) {
 
-            System.out.println("\n========== SERVICE-WISE TOKEN REPORT ==========");
+            TerminalUI.printCardHeader(TerminalUI.Theme.REPORTS, "SERVICE-WISE TOKEN REPORT");
 
             List<String> serviceRecords = new ArrayList<>();
             boolean hasRecords = false;
@@ -100,10 +99,12 @@ public class ReportsDAO {
                 serviceRecords.add(record);
             }
             if (!hasRecords) {
-                System.out.println("No service records with tokens found.");
-                System.out.println("================================================");
+                TerminalUI.printRawLine(TerminalUI.AMBER + "No service records with tokens found." + TerminalUI.RESET);
+                TerminalUI.printCardFooter();
                 return;
             }
+            TerminalUI.printRawLine(TerminalUI.SLATE + "Service | Total | Wait | Serve | Done | Cancel" + TerminalUI.RESET);
+            TerminalUI.printCardSeparator();
             serviceRecords.stream()
 
                     // filter(): Keep services having at least one token
@@ -126,12 +127,12 @@ public class ReportsDAO {
                     .limit(5)
 
                     // forEach(): Display records
-                   .forEach(record -> System.out.println(record));
+                   .forEach(record -> TerminalUI.printRawLine(TerminalUI.WHITE + record + TerminalUI.RESET));
 
-            System.out.println("\n================================================");
+            TerminalUI.printCardFooter();
 
         } catch (SQLException e) {
-            System.out.println("Error generating service-wise report: " + e.getMessage());
+            TerminalUI.printError("Error generating service-wise report: " + e.getMessage());
         }
     }
 
@@ -158,31 +159,18 @@ public class ReportsDAO {
 
             if (rs.next()) {
 
-                System.out.println("\n========== DAILY TOKEN REPORT ==========");
-
-                System.out.println("Date             : " +
-                        java.time.LocalDate.now());
-
-                System.out.println("Total Tokens     : " +
-                        rs.getInt("total_tokens"));
-
-                System.out.println("Waiting Tokens   : " +
-                        rs.getInt("waiting"));
-
-                System.out.println("Serving Tokens   : " +
-                        rs.getInt("serving"));
-
-                System.out.println("Completed Tokens : " +
-                        rs.getInt("completed"));
-
-                System.out.println("Cancelled Tokens : " +
-                        rs.getInt("cancelled"));
-
-                System.out.println("=========================================");
+                TerminalUI.printCardHeader(TerminalUI.Theme.REPORTS, "DAILY TOKEN REPORT");
+                TerminalUI.printField("Date", java.time.LocalDate.now());
+                TerminalUI.printField("Total Tokens", rs.getInt("total_tokens"));
+                TerminalUI.printField("Waiting Tokens", TerminalUI.AMBER + rs.getInt("waiting") + TerminalUI.RESET);
+                TerminalUI.printField("Serving Tokens", TerminalUI.CYAN + rs.getInt("serving") + TerminalUI.RESET);
+                TerminalUI.printField("Completed Tokens", TerminalUI.EMERALD + rs.getInt("completed") + TerminalUI.RESET);
+                TerminalUI.printField("Cancelled Tokens", TerminalUI.CORAL + rs.getInt("cancelled") + TerminalUI.RESET);
+                TerminalUI.printCardFooter();
             }
 
         } catch (SQLException e) {
-            System.out.println("Error generating daily report: " + e.getMessage());
+            TerminalUI.printError("Error generating daily report: " + e.getMessage());
         }
     }
 
@@ -209,23 +197,19 @@ public class ReportsDAO {
 
                 double averageTime = rs.getDouble("average_time");
 
-                System.out.println("\n========== AVERAGE SERVICE TIME REPORT ==========");
+                TerminalUI.printCardHeader(TerminalUI.Theme.REPORTS, "AVERAGE SERVICE TIME REPORT");
 
                 if (rs.wasNull()) {
-                    System.out.println("No completed tokens available.");
+                    TerminalUI.printRawLine(TerminalUI.AMBER + "No completed tokens available." + TerminalUI.RESET);
                 } else {
-                    System.out.printf(
-                        "Average Service Time : %.2f minutes%n",
-                        averageTime
-                    );
+                    TerminalUI.printField("Average Service Time", String.format("%.2f minutes", averageTime));
                 }
 
-                System.out.println("=================================================");
+                TerminalUI.printCardFooter();
             }
 
         } catch (SQLException e) {
-            System.out.println("Error generating average service time report: "
-                    + e.getMessage());
+            TerminalUI.printError("Error generating average service time report: " + e.getMessage());
         }
     }
 
@@ -256,23 +240,28 @@ public class ReportsDAO {
              PreparedStatement pst = con.prepareStatement(sql);
              ResultSet rs = pst.executeQuery()) {
 
-            System.out.println("\n========== PRIORITY-WISE TOKEN REPORT ==========");
+            TerminalUI.printSection(TerminalUI.Theme.REPORTS, "PRIORITY-WISE TOKEN REPORT");
 
+            boolean found = false;
             while (rs.next()) {
-
-                System.out.println("\nPriority         : " + rs.getString("priority"));
-                System.out.println("Total Tokens     : " + rs.getInt("total_tokens"));
-                System.out.println("Waiting Tokens   : " + rs.getInt("waiting"));
-                System.out.println("Serving Tokens   : " + rs.getInt("serving"));
-                System.out.println("Completed Tokens : " + rs.getInt("completed"));
-                System.out.println("Cancelled Tokens : " + rs.getInt("cancelled"));
+                found = true;
+                String priority = rs.getString("priority");
+                TerminalUI.printCardHeader(TerminalUI.Theme.REPORTS, "PRIORITY: " + priority);
+                TerminalUI.printField("Priority", TerminalUI.formatPriority(priority));
+                TerminalUI.printField("Total Tokens", rs.getInt("total_tokens"));
+                TerminalUI.printField("Waiting Tokens", TerminalUI.AMBER + rs.getInt("waiting") + TerminalUI.RESET);
+                TerminalUI.printField("Serving Tokens", TerminalUI.CYAN + rs.getInt("serving") + TerminalUI.RESET);
+                TerminalUI.printField("Completed Tokens", TerminalUI.EMERALD + rs.getInt("completed") + TerminalUI.RESET);
+                TerminalUI.printField("Cancelled Tokens", TerminalUI.CORAL + rs.getInt("cancelled") + TerminalUI.RESET);
+                TerminalUI.printCardFooter();
             }
 
-            System.out.println("\n================================================");
+            if (!found) {
+                TerminalUI.printWarning("No token priority data available.");
+            }
 
         } catch (SQLException e) {
-            System.out.println("Error generating priority-wise report: "
-                    + e.getMessage());
+            TerminalUI.printError("Error generating priority-wise report: " + e.getMessage());
         }
     }
 
@@ -298,21 +287,26 @@ public class ReportsDAO {
              PreparedStatement pst = con.prepareStatement(sql);
              ResultSet rs = pst.executeQuery()) {
 
-            System.out.println("\n========== COUNTER PERFORMANCE REPORT ==========");
+            TerminalUI.printSection(TerminalUI.Theme.REPORTS, "COUNTER PERFORMANCE REPORT");
 
+            boolean found = false;
             while (rs.next()) {
-
-                System.out.println("\nCounter Name     : " + rs.getString("counter_name"));
-                System.out.println("Total Tokens     : " + rs.getInt("total_tokens"));
-                System.out.println("Completed Tokens : " + rs.getInt("completed"));
-                System.out.println("Serving Tokens   : " + rs.getInt("serving"));
+                found = true;
+                String counterName = rs.getString("counter_name");
+                TerminalUI.printCardHeader(TerminalUI.Theme.REPORTS, "COUNTER: " + counterName);
+                TerminalUI.printField("Counter Name", counterName);
+                TerminalUI.printField("Total Tokens", rs.getInt("total_tokens"));
+                TerminalUI.printField("Completed Tokens", TerminalUI.EMERALD + rs.getInt("completed") + TerminalUI.RESET);
+                TerminalUI.printField("Serving Tokens", TerminalUI.CYAN + rs.getInt("serving") + TerminalUI.RESET);
+                TerminalUI.printCardFooter();
             }
 
-            System.out.println("\n=================================================");
+            if (!found) {
+                TerminalUI.printWarning("No counter performance records found.");
+            }
 
         } catch (SQLException e) {
-            System.out.println("Error generating counter performance report: "
-                    + e.getMessage());
+            TerminalUI.printError("Error generating counter performance report: " + e.getMessage());
         }
     }
 
@@ -320,30 +314,30 @@ public class ReportsDAO {
 // 7. GENERATE REPORTS USING MULTITHREADING
 public void generateAllReportsParallel() {
 
-    System.out.println("\n========== BACKGROUND REPORT GENERATION ==========");
+    TerminalUI.printSection(TerminalUI.Theme.REPORTS, "BACKGROUND REPORT GENERATION");
 
     // Create a thread pool containing 3 worker threads
     ExecutorService executor = Executors.newFixedThreadPool(3);
 
     // Submit Token Summary Report
     Future<?> report1 = executor.submit(() -> {
-        System.out.println("\n[Thread 1] Generating Token Summary...");
+        TerminalUI.printInfo("[Thread 1] Generating Token Summary...");
         getTokenSummary();
-        System.out.println("[Thread 1] Token Summary task finished.");
+        TerminalUI.printSuccess("[Thread 1] Token Summary task finished.");
     });
 
     // Submit Service-wise Report
     Future<?> report2 = executor.submit(() -> {
-        System.out.println("\n[Thread 2] Generating Service-wise Report...");
+        TerminalUI.printInfo("[Thread 2] Generating Service-wise Report...");
         getServiceWiseReport();
-        System.out.println("[Thread 2] Service-wise Report task finished.");
+        TerminalUI.printSuccess("[Thread 2] Service-wise Report task finished.");
     });
 
     // Submit Counter Performance Report
     Future<?> report3 = executor.submit(() -> {
-        System.out.println("\n[Thread 3] Generating Counter Performance...");
+        TerminalUI.printInfo("[Thread 3] Generating Counter Performance...");
         getCounterPerformanceReport();
-        System.out.println("[Thread 3] Counter Performance task finished.");
+        TerminalUI.printSuccess("[Thread 3] Counter Performance task finished.");
     });
 
     // Stop accepting new tasks
@@ -367,21 +361,22 @@ notificationDAO.addNotification(
         "SUCCESS"
 );
 
-            System.out.println("\n========== REPORT GENERATION STATUS ==========");
-            System.out.println("Token Summary         : Task Finished");
-            System.out.println("Service-wise Report   : Task Finished");
-            System.out.println("Counter Performance   : Task Finished");
+            TerminalUI.printCardHeader(TerminalUI.Theme.REPORTS, "REPORT GENERATION STATUS");
+            TerminalUI.printField("Token Summary", TerminalUI.formatStatus("SUCCESS"));
+            TerminalUI.printField("Service-wise Report", TerminalUI.formatStatus("SUCCESS"));
+            TerminalUI.printField("Counter Performance", TerminalUI.formatStatus("SUCCESS"));
+            TerminalUI.printCardFooter();
 
-            System.out.println("\nAll background report tasks have finished!");
+            TerminalUI.printSuccess("All background report tasks have finished!");
 
         } catch (InterruptedException e) {
 
             Thread.currentThread().interrupt();
-            System.out.println("Report monitoring was interrupted.");
+            TerminalUI.printWarning("Report monitoring was interrupted.");
 
         } catch (ExecutionException e) {
 
-            System.out.println("Error in report task: " + e.getCause());
+            TerminalUI.printError("Error in report task: " + e.getCause());
 
         }
     };
@@ -391,12 +386,7 @@ notificationDAO.addNotification(
     monitorThread.start();
 
     // Main application does not wait for reports
-    System.out.println("\nReports started in the background!");
-    System.out.println("You can continue using the application.");
+    TerminalUI.printInfo("Reports started in the background! You can continue using the application.");
 }
-
-}
-
-
 
 }

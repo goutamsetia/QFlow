@@ -2,6 +2,7 @@
 package com.qflow.service;
 
 import com.qflow.database.DatabaseConfig;
+import com.qflow.ui.TerminalUI;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -59,16 +60,23 @@ public class ServiceDAO {
             ResultSet rs = pst.executeQuery()
         ) {
 
-            System.out.println("\n========== ALL SERVICES ==========");
+            TerminalUI.printSection(TerminalUI.Theme.SERVICE, "ALL SERVICES");
 
+            boolean found = false;
             while (rs.next()) {
+                found = true;
+                int id = rs.getInt("service_id");
+                TerminalUI.printCardHeader(TerminalUI.Theme.SERVICE, "SERVICE #" + id);
+                TerminalUI.printField("Service ID", id);
+                TerminalUI.printField("Service Name", rs.getString("service_name"));
+                TerminalUI.printField("Description", rs.getString("description"));
+                TerminalUI.printField("Average Time", rs.getInt("average_time") + " minutes");
+                TerminalUI.printField("Status", TerminalUI.formatStatus(rs.getBoolean("is_active") ? "Active" : "Inactive"));
+                TerminalUI.printCardFooter();
+            }
 
-                System.out.println("\nService ID   : " + rs.getInt("service_id"));
-                System.out.println("Service Name : " + rs.getString("service_name"));
-                System.out.println("Description  : " + rs.getString("description"));
-                System.out.println("Average Time : " + rs.getInt("average_time") + " minutes");
-                System.out.println("Status       : " +
-                    (rs.getBoolean("is_active") ? "Active" : "Inactive"));
+            if (!found) {
+                TerminalUI.printWarning("No services found.");
             }
 
         } catch (SQLException e) {
@@ -98,20 +106,19 @@ public class ServiceDAO {
 
             if (rs.next()) {
 
-                System.out.println("\n========== SERVICE DETAILS ==========");
-
-                System.out.println("Service ID   : " + rs.getInt("service_id"));
-                System.out.println("Service Name : " + rs.getString("service_name"));
-                System.out.println("Description  : " + rs.getString("description"));
-                System.out.println("Average Time : " + rs.getInt("average_time") + " minutes");
-                System.out.println("Status       : " +
-                    (rs.getBoolean("is_active") ? "Active" : "Inactive"));
+                TerminalUI.printCardHeader(TerminalUI.Theme.SERVICE, "SERVICE DETAILS");
+                TerminalUI.printField("Service ID", rs.getInt("service_id"));
+                TerminalUI.printField("Service Name", rs.getString("service_name"));
+                TerminalUI.printField("Description", rs.getString("description"));
+                TerminalUI.printField("Average Time", rs.getInt("average_time") + " minutes");
+                TerminalUI.printField("Status", TerminalUI.formatStatus(rs.getBoolean("is_active") ? "Active" : "Inactive"));
+                TerminalUI.printCardFooter();
 
                 return true;
 
             } else {
 
-                System.out.println("\nService Not Found!");
+                TerminalUI.printWarning("Service Not Found!");
                 return false;
             }
 
@@ -178,8 +185,7 @@ public class ServiceDAO {
         } catch (SQLException e) {
 
             if (e.getErrorCode() == 1451) {
-                System.out.println("\nService cannot be deleted!");
-                System.out.println("This service is linked to existing records.");
+                TerminalUI.printError("Service cannot be deleted! This service is linked to existing records.");
             } else {
                 e.printStackTrace();
             }

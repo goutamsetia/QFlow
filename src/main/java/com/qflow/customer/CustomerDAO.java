@@ -2,6 +2,7 @@
 package com.qflow.customer;
 
 import com.qflow.database.DatabaseConfig;
+import com.qflow.ui.TerminalUI;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -61,19 +62,26 @@ public class CustomerDAO {
             ResultSet rs = stmt.executeQuery(sql)
         ) {
 
+            boolean found = false;
+
             while (rs.next()) {
 
+                found = true;
                 int id = rs.getInt("customer_id");
                 String name = rs.getString("name");
                 String phone = rs.getString("phone");
                 String email = rs.getString("email");
 
-                System.out.println("ID: " + id);
-                System.out.println("Name: " + name);
-                System.out.println("Phone: " + phone);
-                System.out.println("Email: " + email);
+                TerminalUI.printCardHeader(TerminalUI.Theme.CUSTOMER, "CUSTOMER #" + id);
+                TerminalUI.printField("ID", id);
+                TerminalUI.printField("Name", name);
+                TerminalUI.printField("Phone", phone);
+                TerminalUI.printField("Email", email);
+                TerminalUI.printCardFooter();
+            }
 
-                System.out.println("----------------------");
+            if (!found) {
+                TerminalUI.printWarning("No customers found.");
             }
 
         } catch (SQLException e) {
@@ -103,22 +111,18 @@ public boolean getCustomerById(int id) {
 
         if (rs.next()) {
 
-            System.out.println("\n----------------------------------------");
-            System.out.println("          CUSTOMER DETAILS");
-            System.out.println("----------------------------------------");
-
-            System.out.println("Customer ID : " + rs.getInt("customer_id"));
-            System.out.println("Name        : " + rs.getString("name"));
-            System.out.println("Phone       : " + rs.getString("phone"));
-            System.out.println("Email       : " + rs.getString("email"));
-
-            System.out.println("----------------------------------------");
+            TerminalUI.printCardHeader(TerminalUI.Theme.CUSTOMER, "CUSTOMER DETAILS");
+            TerminalUI.printField("Customer ID", rs.getInt("customer_id"));
+            TerminalUI.printField("Name", rs.getString("name"));
+            TerminalUI.printField("Phone", rs.getString("phone"));
+            TerminalUI.printField("Email", rs.getString("email"));
+            TerminalUI.printCardFooter();
 
             return true;
 
         } else {
 
-            System.out.println("\nCustomer Not Found!");
+            TerminalUI.printWarning("Customer Not Found!");
             return false;
         }
 
@@ -186,9 +190,7 @@ public boolean updateCustomer(int id, String name, String phone, String email) {
         // Customer has related token records
         if (e.getErrorCode() == 1451) {
 
-            System.out.println("\nCustomer cannot be deleted!");
-            System.out.println("This customer has existing token records.");
-            System.out.println("Please resolve the related tokens first.");
+            TerminalUI.printError("Customer cannot be deleted! This customer has existing token records. Please resolve the related tokens first.");
 
         } else {
 
@@ -277,13 +279,13 @@ new FileReader(filePath)
                 }
             }
 
-            System.out.println("\nCUSTOMER IMPORT COMPLETED!");
-            System.out.println("Imported Customers: " + imported);
-            System.out.println("Skipped Records: " + skipped);
+            TerminalUI.printSuccess("CUSTOMER IMPORT COMPLETED!");
+            TerminalUI.printInfo("Imported Customers : " + TerminalUI.EMERALD + imported + TerminalUI.RESET);
+            TerminalUI.printInfo("Skipped Records    : " + TerminalUI.AMBER + skipped + TerminalUI.RESET);
 
         } catch (SQLException | IOException e) {
 
-            System.out.println("Error importing customers: " + e.getMessage());
+            TerminalUI.printError("Error importing customers: " + e.getMessage());
         }
     }
 
@@ -307,24 +309,25 @@ public boolean getCustomerByPhone(String phone) {
 
             if (rs.next()) {
 
-                System.out.println("\nCUSTOMER DETAILS");
-                System.out.println("Customer ID : " + rs.getInt("customer_id"));
-                System.out.println("Name        : " + rs.getString("name"));
-                System.out.println("Phone       : " + rs.getString("phone"));
-                System.out.println("Email       : " + rs.getString("email"));
+                TerminalUI.printCardHeader(TerminalUI.Theme.CUSTOMER, "CUSTOMER DETAILS");
+                TerminalUI.printField("Customer ID", rs.getInt("customer_id"));
+                TerminalUI.printField("Name", rs.getString("name"));
+                TerminalUI.printField("Phone", rs.getString("phone"));
+                TerminalUI.printField("Email", rs.getString("email"));
+                TerminalUI.printCardFooter();
 
                 return true;
 
             } else {
 
-                System.out.println("Customer Not Found!");
+                TerminalUI.printWarning("Customer Not Found!");
                 return false;
             }
         }
 
     } catch (SQLException e) {
 
-        System.out.println("Error searching customer: " + e.getMessage());
+        TerminalUI.printError("Error searching customer: " + e.getMessage());
         return false;
     }
 }

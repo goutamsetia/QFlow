@@ -1,6 +1,7 @@
 package com.qflow.notifications;
 
 import java.util.Scanner;
+import com.qflow.ui.TerminalUI;
 
 public class NotificationMenu {
 
@@ -12,22 +13,25 @@ public class NotificationMenu {
 
         do {
 
-            System.out.println("\n======================================");
-            System.out.println("       QFLOW ADMIN NOTIFICATIONS");
-            System.out.println("======================================");
+            TerminalUI.printHeader(TerminalUI.Theme.NOTIFICATIONS, "QFLOW ADMIN NOTIFICATIONS", "System alerts & queue warnings");
 
-            System.out.println("Unread Notifications: "
-                    + dao.getUnreadCount());
+            int unread = dao.getUnreadCount();
+            String unreadDisplay = unread >= 0
+                    ? (unread > 0 ? TerminalUI.AMBER + TerminalUI.BOLD + unread + " unread" + TerminalUI.RESET
+                                  : TerminalUI.EMERALD + "0 unread" + TerminalUI.RESET)
+                    : TerminalUI.SLATE + "unavailable" + TerminalUI.RESET;
+            System.out.println("\n  " + TerminalUI.CYAN + "Inbox Status: " + TerminalUI.RESET + unreadDisplay);
 
-            System.out.println("\n1. View All Notifications");
-            System.out.println("2. Mark Notification as Read");
-            System.out.println("3. Check Unread Count");
-            System.out.println("0. Back to Admin Menu");
+            TerminalUI.printMenuLead("Select an action:");
 
-            System.out.print("\nEnter your choice: ");
+            TerminalUI.printMenuOption(1, "View All Notifications");
+            TerminalUI.printMenuOption(2, "Mark Notification as Read");
+            TerminalUI.printMenuOption(3, "Check Unread Count");
+            TerminalUI.printMenuOption(0, "Back to Main Menu");
 
-            choice = sc.nextInt();
-            sc.nextLine();
+            TerminalUI.printMenuDivider();
+
+            choice = TerminalUI.readInt(sc, "Enter your choice (0-3): ");
 
             switch (choice) {
 
@@ -36,33 +40,23 @@ public class NotificationMenu {
                     break;
 
                 case 2:
-
-                    System.out.print("Enter Notification ID: ");
-
-                    int id = sc.nextInt();
-                    sc.nextLine();
-
+                    int id = TerminalUI.readInt(sc, "Enter Notification ID: ");
                     dao.markAsRead(id);
                     break;
 
                 case 3:
-
                     int count = dao.getUnreadCount();
-
-                    System.out.println("\nUnread Notifications: "
-                            + count);
+                    if (count >= 0) {
+                        TerminalUI.printInfo("Unread Notifications: " + TerminalUI.AMBER + TerminalUI.BOLD + count + TerminalUI.RESET);
+                    }
                     break;
 
                 case 0:
-
-                    System.out.println(
-                            "Returning to Admin Menu...");
+                    TerminalUI.printInfo("Returning to Main Menu...");
                     break;
 
                 default:
-
-                    System.out.println(
-                            "Invalid choice! Try again.");
+                    TerminalUI.printError("Invalid choice! Try again.");
             }
         } while (choice != 0);
     }

@@ -11,6 +11,7 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 
 import com.qflow.database.DatabaseConfig;
+import com.qflow.ui.TerminalUI;
 
 public class NotificationMonitor {
 
@@ -27,7 +28,7 @@ public class NotificationMonitor {
             checkInactiveCounters();
         }, 0, 1, TimeUnit.MINUTES);
 
-        System.out.println("Notification monitoring started!");
+        TerminalUI.printInfo("Notification monitoring started!");
     }
 
     // FEATURE 1: QUEUE OVERLOAD ALERT
@@ -61,8 +62,7 @@ public class NotificationMonitor {
             }
 
         } catch (SQLException e) {
-            System.out.println("Queue monitoring error: "
-                    + e.getMessage());
+            TerminalUI.printError("Queue monitoring error: " + e.getMessage());
         }
     }
 
@@ -97,8 +97,7 @@ public class NotificationMonitor {
             }
 
         } catch (SQLException e) {
-            System.out.println("Counter monitoring error: "
-                    + e.getMessage());
+            TerminalUI.printError("Counter monitoring error: " + e.getMessage());
         }
     }
 
@@ -126,8 +125,7 @@ public class NotificationMonitor {
             }
 
         } catch (SQLException e) {
-            System.out.println("Duplicate check error: "
-                    + e.getMessage());
+            TerminalUI.printError("Duplicate check error: " + e.getMessage());
         }
 
         // Do not create an alert if duplicate checking fails.
@@ -137,6 +135,6 @@ public class NotificationMonitor {
     // STOP MONITORING
     public void stopMonitoring() {
         scheduler.shutdown();
-        System.out.println("Notification monitoring stopped.");
+        TerminalUI.printInfo("Notification monitoring stopped.");
     }
 }

@@ -2,6 +2,7 @@
 package com.qflow.admin;
 
 import com.qflow.database.DatabaseConfig;
+import com.qflow.ui.TerminalUI;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -74,7 +75,7 @@ public class AdminDAO {
             }
 
         } catch (Exception e) {
-            System.out.println("Registration error: " + e.getMessage());
+            TerminalUI.printError("Registration error: " + e.getMessage());
             return false;
         }
     }
@@ -119,7 +120,7 @@ public class AdminDAO {
             }
 
         } catch (Exception e) {
-            System.out.println("Login error: " + e.getMessage());
+            TerminalUI.printError("Login error: " + e.getMessage());
         }
 
         return false;
@@ -142,7 +143,7 @@ public boolean adminExists() {
         }
 
     } catch (SQLException e) {
-        System.out.println("Error checking admin: " + e.getMessage());
+        TerminalUI.printError("Error checking admin: " + e.getMessage());
     }
 
     // If database checking fails, do not allow registration.

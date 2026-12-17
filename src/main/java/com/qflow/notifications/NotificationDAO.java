@@ -7,6 +7,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 
 import com.qflow.database.DatabaseConfig;
+import com.qflow.ui.TerminalUI;
 
 public class NotificationDAO {
 
@@ -33,12 +34,11 @@ public class NotificationDAO {
 
             pst.executeUpdate();
 
-            System.out.println("Notification added successfully!");
+            TerminalUI.printSuccess("Notification added successfully!");
 
         } catch (SQLException e) {
 
-            System.out.println("Error adding notification: "
-                    + e.getMessage());
+            TerminalUI.printError("Error adding notification: " + e.getMessage());
         }
     }
 
@@ -61,7 +61,7 @@ public class NotificationDAO {
             ResultSet rs = pst.executeQuery()
         ) {
 
-            System.out.println("\n========== ADMIN NOTIFICATIONS ==========");
+            TerminalUI.printSection(TerminalUI.Theme.NOTIFICATIONS, "ADMIN NOTIFICATIONS");
 
             boolean found = false;
 
@@ -70,37 +70,28 @@ public class NotificationDAO {
                 found = true;
 
                 int id = rs.getInt("notification_id");
-
                 String title = rs.getString("title");
-
                 String message = rs.getString("message");
-
                 String type = rs.getString("notification_type");
-
                 boolean isRead = rs.getBoolean("is_read");
 
-                System.out.println("\nNotification ID: " + id);
-                System.out.println("Title: " + title);
-                System.out.println("Message: " + message);
-                System.out.println("Type: " + type);
-
-                System.out.println("Status: "
-                        + (isRead ? "Read" : "Unread"));
-
-                System.out.println("Created At: "
-                        + rs.getTimestamp("created_at"));
-
-                System.out.println("-----------------------------------------");
+                TerminalUI.printCardHeader(TerminalUI.Theme.NOTIFICATIONS, "NOTIFICATION #" + id);
+                TerminalUI.printField("Notification ID", id);
+                TerminalUI.printField("Title", title);
+                TerminalUI.printField("Message", message);
+                TerminalUI.printField("Type", TerminalUI.formatStatus(type));
+                TerminalUI.printField("Status", TerminalUI.formatStatus(isRead ? "Read" : "Unread"));
+                TerminalUI.printField("Created At", rs.getTimestamp("created_at"));
+                TerminalUI.printCardFooter();
             }
 
             if (!found) {
-                System.out.println("No notifications available.");
+                TerminalUI.printInfo("No notifications available.");
             }
 
         } catch (SQLException e) {
 
-            System.out.println("Error displaying notifications: "
-                    + e.getMessage());
+            TerminalUI.printError("Error displaying notifications: " + e.getMessage());
         }
     }
 
@@ -127,15 +118,14 @@ public class NotificationDAO {
             int rowsUpdated = pst.executeUpdate();
 
             if (rowsUpdated > 0) {
-                System.out.println("Notification marked as read!");
+                TerminalUI.printSuccess("Notification marked as read!");
             } else {
-                System.out.println("Notification ID not found.");
+                TerminalUI.printWarning("Notification ID not found.");
             }
 
         } catch (SQLException e) {
 
-            System.out.println("Error updating notification: "
-                    + e.getMessage());
+            TerminalUI.printError("Error updating notification: " + e.getMessage());
         }
     }
 
@@ -164,8 +154,7 @@ public class NotificationDAO {
 
         } catch (SQLException e) {
 
-            System.out.println("Error counting notifications: "
-                    + e.getMessage());
+            TerminalUI.printError("Error counting notifications: " + e.getMessage());
         }
 
         return -1;

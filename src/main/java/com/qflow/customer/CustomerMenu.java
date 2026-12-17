@@ -1,7 +1,7 @@
-
 package com.qflow.customer;
 
 import java.util.Scanner;
+import com.qflow.ui.TerminalUI;
 
 public class CustomerMenu {
 
@@ -13,166 +13,109 @@ public class CustomerMenu {
 
         do {
 
-            System.out.println("\n");
-System.out.println("================================================");
-System.out.println("             CUSTOMER MANAGEMENT                ");
-System.out.println("================================================");
+            TerminalUI.printHeader(TerminalUI.Theme.CUSTOMER, "CUSTOMER MANAGEMENT", "Manage customer profiles & CSV imports");
+            TerminalUI.printMenuLead("What would you like to do?");
 
-System.out.println();
-System.out.println("       What would you like to do?");
-System.out.println();
+            TerminalUI.printMenuOption(1, "Add New Customer");
+            TerminalUI.printMenuOption(2, "View All Customers");
+            TerminalUI.printMenuOption(3, "Search Customer By ID");
+            TerminalUI.printMenuOption(4, "Update Customer Details");
+            TerminalUI.printMenuOption(5, "Delete Customer");
+            TerminalUI.printMenuOption(6, "Import Customers from CSV");
+            TerminalUI.printMenuOption(0, "Back to Main Menu");
 
-System.out.println("       [1]  Add New Customer");
-System.out.println("       [2]  View All Customers");
-System.out.println("       [3]  Search Customer By ID");
-System.out.println("       [4]  Update Customer Details");
-System.out.println("       [5]  Delete Customer");
-System.out.println("       [6]  Import Customers from CSV");
-System.out.println("       [0]  Back to Main Menu");
+            TerminalUI.printMenuDivider();
 
-System.out.println();
-System.out.println("================================================");
-
-System.out.print("  Enter your choice (0-6): ");
-            choice = sc.nextInt();
-            sc.nextLine(); // Consume the leftover newline
+            choice = TerminalUI.readInt(sc, "Enter your choice (0-6): ");
 
             switch (choice) {
 
                 case 1:
+                    TerminalUI.printSection(TerminalUI.Theme.CUSTOMER, "ADD NEW CUSTOMER");
 
-                    System.out.println("\n--- ADD NEW CUSTOMER ---");
-
-                    System.out.print("Enter customer name: ");
-                    String name = sc.nextLine();
-
-                    System.out.print("Enter phone number: ");
-                    String phone = sc.nextLine();
-
-                    System.out.print("Enter email: ");
-                    String email = sc.nextLine();
+                    String name = TerminalUI.readLine(sc, "Enter customer name: ");
+                    String phone = TerminalUI.readLine(sc, "Enter phone number: ");
+                    String email = TerminalUI.readLine(sc, "Enter email: ");
 
                     boolean result = dao.addCustomer(name, phone, email);
 
                     if (result) {
-                        System.out.println("\nCustomer Added Successfully!");
+                        TerminalUI.printSuccess("Customer Added Successfully!");
                     } else {
-                        System.out.println("\nCustomer Addition Failed!");
+                        TerminalUI.printError("Customer Addition Failed!");
                     }
-
                     break;
 
                 case 2:
-
-                    System.out.println("\nAll Customers:");
+                    TerminalUI.printSection(TerminalUI.Theme.CUSTOMER, "ALL CUSTOMERS");
                     dao.getAllCustomers();
                     break;
 
                 case 3:
-
-                    System.out.print("Enter Customer ID: ");
-                    int id = sc.nextInt();
-                    sc.nextLine();
-
+                    int id = TerminalUI.readInt(sc, "Enter Customer ID: ");
                     dao.getCustomerById(id);
                     break;
 
                 case 4:
-                    System.out.println("\n================================================");
-    System.out.println("                 UPDATE CUSTOMER                ");
-    System.out.println("================================================");
+                    TerminalUI.printSection(TerminalUI.Theme.CUSTOMER, "UPDATE CUSTOMER");
 
-    System.out.print("\nEnter Customer ID to update: ");
-    int updateId = sc.nextInt();
-    sc.nextLine(); // Consume leftover newline
+                    int updateId = TerminalUI.readInt(sc, "Enter Customer ID to update: ");
 
-    System.out.println("\nEnter the new customer details:");
+                    TerminalUI.printInfo("Enter the new customer details:");
 
-    System.out.print("Enter new name: ");
-    String newName = sc.nextLine();
+                    String newName = TerminalUI.readLine(sc, "Enter new name: ");
+                    String newPhone = TerminalUI.readLine(sc, "Enter new phone number: ");
+                    String newEmail = TerminalUI.readLine(sc, "Enter new email: ");
 
-    System.out.print("Enter new phone number: ");
-    String newPhone = sc.nextLine();
+                    boolean updated = dao.updateCustomer(updateId, newName, newPhone, newEmail);
 
-    System.out.print("Enter new email: ");
-    String newEmail = sc.nextLine();
-
-    boolean updated = dao.updateCustomer(
-            updateId, newName, newPhone, newEmail
-    );
-
-    if (updated) {
-        System.out.println("\n================================================");
-        System.out.println("          CUSTOMER UPDATED SUCCESSFULLY!         ");
-        System.out.println("================================================");
-    } else {
-        System.out.println("\nCustomer update failed!");
-        System.out.println("Please check the Customer ID and try again.");
-    }
-
+                    if (updated) {
+                        TerminalUI.printSuccess("CUSTOMER UPDATED SUCCESSFULLY!");
+                    } else {
+                        TerminalUI.printError("Customer update failed! Please check the Customer ID and try again.");
+                    }
                     break;
 
+                case 5:
+                    TerminalUI.printSection(TerminalUI.Theme.CUSTOMER, "DELETE CUSTOMER");
 
+                    int deleteId = TerminalUI.readInt(sc, "Enter Customer ID to delete: ");
 
-case 5:
+                    boolean exists = dao.getCustomerById(deleteId);
 
-    System.out.println("\n================================================");
-    System.out.println("                 DELETE CUSTOMER                ");
-    System.out.println("================================================");
+                    if (exists) {
+                        String confirmation = TerminalUI.readLine(sc, "Are you sure you want to delete this customer? (Y/N): ");
 
-    System.out.print("\nEnter Customer ID to delete: ");
-    int deleteId = sc.nextInt();
-    sc.nextLine();
+                        if (confirmation.equalsIgnoreCase("Y")) {
+                            boolean deleted = dao.deleteCustomer(deleteId);
 
-    // First, display customer details
-    boolean exists = dao.getCustomerById(deleteId);
+                            if (deleted) {
+                                TerminalUI.printSuccess("CUSTOMER DELETED SUCCESSFULLY!");
+                            } else {
+                                TerminalUI.printError("Deletion could not be completed. Please check the message above.");
+                            }
+                        } else if (confirmation.equalsIgnoreCase("N")) {
+                            TerminalUI.printWarning("Customer deletion cancelled.");
+                        } else {
+                            TerminalUI.printError("Invalid confirmation! Please enter Y or N.");
+                        }
+                    }
+                    break;
 
-    // Continue only if customer exists
-    if (exists) {
-
-        System.out.print("\nAre you sure you want to delete this customer? (Y/N): ");
-        String confirmation = sc.nextLine();
-
-        if (confirmation.equalsIgnoreCase("Y")) {
-
-            boolean deleted = dao.deleteCustomer(deleteId);
-
-            if (deleted) {
-                System.out.println("\nCUSTOMER DELETED SUCCESSFULLY!");
-            } else {
-                System.out.println("\nDeletion could not be completed.");
-                System.out.println("Please check the message above.");
-            }
-
-        } else if (confirmation.equalsIgnoreCase("N")) {
-
-            System.out.println("\nCustomer deletion cancelled.");
-
-        } else {
-
-            System.out.println("\nInvalid confirmation! Please enter Y or N.");
-        }
-    }
-
-    break;
-                // 6. IMPORT CUSTOMERS FROM CSV
                 case 6:
+                    TerminalUI.printSection(TerminalUI.Theme.CUSTOMER, "IMPORT CUSTOMERS FROM CSV");
 
-                    System.out.println("\n========== IMPORT CUSTOMERS FROM CSV ==========");
-
-                    System.out.print("Enter CSV file path: ");
-                    String filePath = sc.nextLine();
-
+                    String filePath = TerminalUI.readLine(sc, "Enter CSV file path: ");
+                    TerminalUI.showSpinner("Importing customer records", 280);
                     dao.importCustomersFromCSV(filePath);
-
                     break;
 
                 case 0:
-                    System.out.println("Returning to Main Menu...");
+                    TerminalUI.printInfo("Returning to Main Menu...");
                     break;
 
                 default:
-                    System.out.println("Invalid Choice!");
+                    TerminalUI.printError("Invalid choice! Please select between 0 and 6.");
             }
 
         } while (choice != 0);

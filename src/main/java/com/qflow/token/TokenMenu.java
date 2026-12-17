@@ -1,7 +1,7 @@
-
 package com.qflow.token;
 
 import java.util.Scanner;
+import com.qflow.ui.TerminalUI;
 
 public class TokenMenu {
 
@@ -13,57 +13,38 @@ public class TokenMenu {
 
         do {
 
-            System.out.println("\n");
-            System.out.println("================================================");
-            System.out.println("                 TOKEN MANAGEMENT               ");
-            System.out.println("================================================");
+            TerminalUI.printHeader(TerminalUI.Theme.TOKEN, "TOKEN MANAGEMENT", "Issue, search, update, cancel & export tokens");
+            TerminalUI.printMenuLead("What would you like to do?");
 
-            System.out.println();
-            System.out.println("       What would you like to do?");
-            System.out.println();
+            TerminalUI.printMenuOption(1, "Generate New Token");
+            TerminalUI.printMenuOption(2, "View All Tokens");
+            TerminalUI.printMenuOption(3, "Search Token By ID");
+            TerminalUI.printMenuOption(4, "View Tokens By Customer ID");
+            TerminalUI.printMenuOption(5, "Update Token Status");
+            TerminalUI.printMenuOption(6, "Cancel Token");
+            TerminalUI.printMenuOption(7, "Export Tokens to CSV");
+            TerminalUI.printMenuOption(0, "Back to Main Menu");
 
-            System.out.println("       [1]  Generate New Token");
-            System.out.println("       [2]  View All Tokens");
-            System.out.println("       [3]  Search Token By ID");
-            System.out.println("       [4]  View Tokens By Customer ID");
-            System.out.println("       [5]  Update Token Status");
-            System.out.println("       [6]  Cancel Token");
-            System.out.println("       [7]  Export Tokens to CSV");
-            System.out.println("       [0]  Back to Main Menu");
+            TerminalUI.printMenuDivider();
 
-            System.out.println();
-            System.out.println("================================================");
-
-System.out.print("  Enter your choice (0-7): ");
-
-            choice = sc.nextInt();
-            sc.nextLine();
+            choice = TerminalUI.readInt(sc, "Enter your choice (0-7): ");
 
             switch (choice) {
 
-                // 1. GENERATE TOKEN
                 case 1:
+                    TerminalUI.printSection(TerminalUI.Theme.TOKEN, "GENERATE NEW TOKEN");
 
-                    System.out.println("\n========== GENERATE NEW TOKEN ==========");
+                    int customerId = TerminalUI.readInt(sc, "Enter Customer ID: ");
+                    int serviceId = TerminalUI.readInt(sc, "Enter Service ID: ");
 
-                    System.out.print("Enter Customer ID: ");
-                    int customerId = sc.nextInt();
+                    TerminalUI.printInfo("Select Priority:");
+                    TerminalUI.printMenuOption(1, "NORMAL", "Standard queue priority");
+                    TerminalUI.printMenuOption(2, "SENIOR", "Elevated priority for seniors");
+                    TerminalUI.printMenuOption(3, "EMERGENCY", "Highest priority dispatch");
 
-                    System.out.print("Enter Service ID: ");
-                    int serviceId = sc.nextInt();
-                    sc.nextLine();
+                    int priorityChoice = TerminalUI.readInt(sc, "Enter choice (1-3): ");
 
-                    System.out.println("\nSelect Priority:");
-                    System.out.println("1. NORMAL");
-                    System.out.println("2. SENIOR");
-                    System.out.println("3. EMERGENCY");
-
-                    System.out.print("Enter choice: ");
-                    int priorityChoice = sc.nextInt();
-                    sc.nextLine();
-
-                    String priority;
-
+                    String priority = null;
                     switch (priorityChoice) {
                         case 1:
                             priority = "NORMAL";
@@ -75,76 +56,45 @@ System.out.print("  Enter your choice (0-7): ");
                             priority = "EMERGENCY";
                             break;
                         default:
-                            System.out.println("Invalid priority!");
+                            TerminalUI.printError("Invalid priority!");
                             break;
                     }
 
-                    if (priorityChoice >= 1 && priorityChoice <= 3) {
-
-                        priority = priorityChoice == 1 ? "NORMAL"
-                                 : priorityChoice == 2 ? "SENIOR"
-                                 : "EMERGENCY";
-
+                    if (priority != null) {
                         dao.generateToken(customerId, serviceId, priority);
                     }
-
                     break;
 
-
-                // 2. VIEW ALL TOKENS
                 case 2:
-
                     dao.getAllTokens();
                     break;
 
-
-                // 3. SEARCH TOKEN
                 case 3:
-
-                    System.out.print("\nEnter Token ID: ");
-                    int searchId = sc.nextInt();
-                    sc.nextLine();
-
+                    int searchId = TerminalUI.readInt(sc, "Enter Token ID: ");
                     dao.getTokenById(searchId);
                     break;
 
-
-                // 4. VIEW CUSTOMER TOKENS
                 case 4:
-
-                    System.out.print("\nEnter Customer ID: ");
-                    int searchCustomerId = sc.nextInt();
-                    sc.nextLine();
-
+                    int searchCustomerId = TerminalUI.readInt(sc, "Enter Customer ID: ");
                     dao.getTokensByCustomerId(searchCustomerId);
                     break;
 
-
-                // 5. UPDATE TOKEN STATUS
                 case 5:
+                    TerminalUI.printSection(TerminalUI.Theme.TOKEN, "UPDATE TOKEN STATUS");
 
-                    System.out.println("\n========== UPDATE TOKEN STATUS ==========");
-
-                    System.out.print("Enter Token ID: ");
-                    int updateId = sc.nextInt();
-                    sc.nextLine();
-
+                    int updateId = TerminalUI.readInt(sc, "Enter Token ID: ");
                     boolean tokenExists = dao.getTokenById(updateId);
 
                     if (tokenExists) {
+                        TerminalUI.printInfo("Select New Status:");
+                        TerminalUI.printMenuOption(1, "WAITING");
+                        TerminalUI.printMenuOption(2, "SERVING");
+                        TerminalUI.printMenuOption(3, "COMPLETED");
+                        TerminalUI.printMenuOption(4, "CANCELLED");
 
-                        System.out.println("\nSelect New Status:");
-                        System.out.println("1. WAITING");
-                        System.out.println("2. SERVING");
-                        System.out.println("3. COMPLETED");
-                        System.out.println("4. CANCELLED");
-
-                        System.out.print("Enter choice: ");
-                        int statusChoice = sc.nextInt();
-                        sc.nextLine();
+                        int statusChoice = TerminalUI.readInt(sc, "Enter choice (1-4): ");
 
                         String status = null;
-
                         switch (statusChoice) {
                             case 1:
                                 status = "WAITING";
@@ -159,67 +109,44 @@ System.out.print("  Enter your choice (0-7): ");
                                 status = "CANCELLED";
                                 break;
                             default:
-                                System.out.println("Invalid status choice!");
+                                TerminalUI.printError("Invalid status choice!");
                         }
 
                         if (status != null) {
                             dao.updateTokenStatus(updateId, status);
                         }
                     }
-
                     break;
 
-
-                // 6. CANCEL TOKEN
                 case 6:
+                    TerminalUI.printSection(TerminalUI.Theme.TOKEN, "CANCEL TOKEN");
 
-                    System.out.println("\n========== CANCEL TOKEN ==========");
-
-                    System.out.print("Enter Token ID: ");
-                    int cancelId = sc.nextInt();
-                    sc.nextLine();
-
+                    int cancelId = TerminalUI.readInt(sc, "Enter Token ID: ");
                     boolean exists = dao.getTokenById(cancelId);
 
                     if (exists) {
-
-                        System.out.print(
-                            "\nAre you sure you want to cancel this token? (Y/N): "
-                        );
-
-                        String confirmation = sc.nextLine();
+                        String confirmation = TerminalUI.readLine(sc, "Are you sure you want to cancel this token? (Y/N): ");
 
                         if (confirmation.equalsIgnoreCase("Y")) {
-
                             dao.cancelToken(cancelId);
-
                         } else {
-
-                            System.out.println("\nToken cancellation cancelled.");
+                            TerminalUI.printWarning("Token cancellation cancelled.");
                         }
                     }
-
                     break;
-                    // 7. EXPORT TOKENS TO CSV
-case 7:
 
-    System.out.println("\n========== EXPORT TOKENS ==========");
+                case 7:
+                    TerminalUI.printSection(TerminalUI.Theme.TOKEN, "EXPORT TOKENS");
+                    TerminalUI.showSpinner("Exporting tokens to CSV", 260);
+                    dao.exportTokensToCSV();
+                    break;
 
-    dao.exportTokensToCSV();
-
-    break;
-
-
-                // 0. BACK TO MAIN MENU
                 case 0:
-
-                    System.out.println("\nReturning to Main Menu...");
+                    TerminalUI.printInfo("Returning to Main Menu...");
                     break;
-
 
                 default:
-
-                    System.out.println("\nInvalid choice! Please select between 0 and 6.");
+                    TerminalUI.printError("Invalid choice! Please select between 0 and 7.");
             }
 
         } while (choice != 0);
